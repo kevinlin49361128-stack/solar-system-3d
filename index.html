@@ -444,6 +444,11 @@
         font-size: 11px;
         color: rgba(220,230,245,0.85);
       }
+      #clear-sky-paths {
+        position: fixed; top: 150px; left: 50%; transform: translateX(-50%);
+        z-index: 50; margin: 0; background: rgba(10,14,28,0.8);
+      }
+      #clear-sky-paths[hidden] { display: none; }
       .retro-btn {
         margin-top: 4px; padding: 4px 10px; font-size: 11px; cursor: pointer;
         color: var(--text); background: rgba(93,177,255,0.12);
@@ -2736,6 +2741,7 @@
          style="display:none;margin-top:8px;font-size:11px;color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent);"></a>
     </div>
 
+    <button id="clear-sky-paths" class="retro-btn" data-i18n="sky.clearPaths" hidden>清除天空軌跡</button>
     <div id="scale-bar" hidden><div data-role="bar"></div><div data-role="label"></div><div data-role="note"></div></div>
     <div id="hint" data-i18n="hint.usage">滑鼠左鍵旋轉、滾輪縮放、右鍵平移 · 點選天體查看資訊 · ⌘/Ctrl+F 搜尋</div>
 

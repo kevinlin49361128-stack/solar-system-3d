@@ -15,10 +15,13 @@ const RETROGRADE = [1.0, 0.254, 0.014];
 /** Draws one planet's path across the stars, with the backward stretch in orange. */
 export class RetrogradeLayer {
   readonly object = new Group();
+  /** Body whose path is on the sky, or null. */
+  drawnFor: string | null = null;
 
   /** `labels` go at the trace points nearest their dates; dots mark each `dotJds`. */
-  show(trace: readonly TracePoint[], labels: ReadonlyArray<{ jd: number; text: string }>, dotJds: readonly number[]): void {
+  show(bodyId: string, trace: readonly TracePoint[], labels: ReadonlyArray<{ jd: number; text: string }>, dotJds: readonly number[]): void {
     this.clear();
+    this.drawnFor = bodyId;
     const pos: number[] = [], col: number[] = [];
     for (const p of trace) {
       const v = eclipticToScene(p.dir).multiplyScalar(DOME_RADIUS);
@@ -61,6 +64,7 @@ export class RetrogradeLayer {
   }
 
   clear(): void {
+    this.drawnFor = null;
     for (const child of [...this.object.children]) {
       this.object.remove(child);
       const o = child as Line | Points | Sprite;

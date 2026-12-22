@@ -648,6 +648,7 @@ const TRANSLATIONS: Record<string, Record<Lang, string>> = {
   'analemma.draw':                   { 'zh-Hant': '在天空畫出 8 字', 'en': 'Draw the figure-8', 'ja': '空に8の字を描く' },
   'analemma.hide':                   { 'zh-Hant': '清除 8 字', 'en': 'Clear the figure-8', 'ja': '8の字を消す' },
   'analemma.note':                   { 'zh-Hant': '紅點是每月 1 日。8 字的寬來自時差，長來自季節。', 'en': 'Red dots mark the 1st of each month. Its width comes from the equation of time, its length from the seasons.', 'ja': '赤い点は毎月1日。8の字の幅は均時差、長さは季節によるものです。' },
+  'sky.clearPaths':                 { 'zh-Hant': '清除天空軌跡', 'en': 'Clear sky paths', 'ja': '空の軌跡を消す' },
   'retro.below':                     { 'zh-Hant': '軌跡目前在地平線下，把時間往後調就看得到', 'en': 'The path is below the horizon now. Move the time forward to see it.', 'ja': '軌跡は現在地平線下です。時刻を進めると見えます。' },
   'retro.start':                     { 'zh-Hant': '開始逆行', 'en': 'Turns retrograde', 'ja': '逆行開始' },
   'retro.end':                       { 'zh-Hant': '恢復順行', 'en': 'Turns prograde', 'ja': '順行に戻る' },

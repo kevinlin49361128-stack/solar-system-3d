@@ -398,6 +398,14 @@ setupNightVision();
 
 const scaleBar = new ScaleBar();
 
+// Paths outlive the info panel on purpose (it covers the sky on a phone), so
+// they need their own way out.
+const clearPathsBtn = document.getElementById('clear-sky-paths') as HTMLButtonElement;
+clearPathsBtn.addEventListener('click', () => {
+  solarSystem.retrograde.clear();
+  solarSystem.analemma.setTime(null);
+});
+
 // "今晚看什麼" — ranked observable list. Open from the Observe tab button.
 const tonightPlan = new TonightPlanPanel(cameraCtl, infoPanel, clock, solarSystem);
 document.getElementById('tonight-plan-open')?.addEventListener('click', () => {
@@ -1414,6 +1422,9 @@ function tick(now: number): void {
   if (jupiter) jupiter.mesh.setDriftPhase(((jd - 2451545.0) / 0.413) * 0.0084 % 1);
   if (saturn)  saturn.mesh.setDriftPhase(((jd - 2451545.0) / 0.444) * 0.0072 % 1);
   updateSkyForObserver();
+  const pathsShown = cameraCtl.getMode() === 'observer'
+    && (solarSystem.retrograde.drawnFor != null || solarSystem.analemma.getTime() != null);
+  if (clearPathsBtn.hidden === pathsShown) clearPathsBtn.hidden = !pathsShown;
   scaleBar.update({
     mode: scaleCtl.getMode(),
     distance: cameraCtl.getOrbitDistance(),

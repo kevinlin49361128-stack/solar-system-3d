@@ -22,7 +22,6 @@ export class RetrogradeCard {
   readonly el = document.createElement('div');
   private key = '';
   private current: Retrograde | null = null;
-  private drawnFor: string | null = null;
 
   constructor(
     private layer: RetrogradeLayer,
@@ -34,11 +33,15 @@ export class RetrogradeCard {
 
   update(bodyId: string, jd: number, planetAt: PositionAt, earthAt: PositionAt): void {
     const stale = !this.current || jd > this.current.endJd || jd < this.current.startJd - 900;
-    const key = `${bodyId}|${getLang()}`;
+    const key = this.keyFor(bodyId);
     if (key === this.key && !stale) return;
     if (!this.key.startsWith(`${bodyId}|`) || stale) this.current = nextRetrograde(planetAt, earthAt, jd);
     this.key = key;
     this.render(bodyId, planetAt, earthAt);
+  }
+
+  private keyFor(bodyId: string): string {
+    return `${bodyId}|${getLang()}|${this.layer.drawnFor}`;
   }
 
   hide(): void {
@@ -56,27 +59,27 @@ export class RetrogradeCard {
     text.textContent = t('retro.period').replace('{from}', day(r.startJd)).replace('{to}', day(r.endJd));
     const button = document.createElement('button');
     button.className = 'retro-btn';
-    const label = () => { button.textContent = t(this.drawnFor === bodyId ? 'retro.hide' : 'retro.draw'); };
+    const label = () => { button.textContent = t(this.layer.drawnFor === bodyId ? 'retro.hide' : 'retro.draw'); };
     label();
     const note = document.createElement('div');
     button.addEventListener('click', () => {
-      if (this.drawnFor === bodyId) {
+      if (this.layer.drawnFor === bodyId) {
         this.layer.clear();
-        this.drawnFor = null;
         note.textContent = '';
       } else {
-        const inView = this.draw(r, planetAt, earthAt);
+        const inView = this.draw(bodyId, r, planetAt, earthAt);
         note.textContent = inView ? '' : t('retro.below');
-        this.drawnFor = bodyId;
       }
       label();
+      // Already up to date; a re-render would wipe the note.
+      this.key = this.keyFor(bodyId);
     });
     this.el.replaceChildren(text, button, note);
   }
 
-  private draw(r: Retrograde, planetAt: PositionAt, earthAt: PositionAt): boolean {
+  private draw(bodyId: string, r: Retrograde, planetAt: PositionAt, earthAt: PositionAt): boolean {
     const trace = retrogradeTrace(planetAt, earthAt, r);
-    this.layer.show(trace, [
+    this.layer.show(bodyId, trace, [
       { jd: r.startJd, text: `${t('retro.start')} ${day(r.startJd)}` },
       { jd: r.endJd, text: `${t('retro.end')} ${day(r.endJd)}` },
     ], monthStarts(trace[0].jd, trace[trace.length - 1].jd));

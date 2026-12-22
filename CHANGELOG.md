@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions roughly follow [SemVer](https://semver.org/) once we hit 1.0.
 
+## [Unreleased]
+
+### Added
+- A button to clear drawn sky paths after the info panel is closed.
+
 ## [0.10.0] – 2026-12-22
 
 Observer's release: new tools for planning a night outside, and a physics
