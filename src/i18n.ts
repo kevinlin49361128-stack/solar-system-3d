@@ -638,6 +638,12 @@ const TRANSLATIONS: Record<string, Record<Lang, string>> = {
   },
 
   // InfoPanel — observation planning window
+  'curve.title':                     { 'zh-Hant': '今晚高度變化', 'en': 'Altitude tonight', 'ja': '今夜の高度変化' },
+  'curve.day':                       { 'zh-Hant': '白天', 'en': 'day', 'ja': '昼' },
+  'curve.twilight':                  { 'zh-Hant': '曙暮光', 'en': 'twilight', 'ja': '薄明' },
+  'curve.dark':                      { 'zh-Hant': '暗夜', 'en': 'dark', 'ja': '暗夜' },
+  'curve.below':                     { 'zh-Hant': '在地平線下', 'en': 'below horizon', 'ja': '地平線下' },
+  'curve.hint':                      { 'zh-Hant': '黃線是現在，虛線是適合觀測的 30°。', 'en': 'Yellow: now. Dashed: 30°, good for observing.', 'ja': '黄線は現在、破線は観測に適した 30°。' },
   'info.planning.tonightBest':       { 'zh-Hant': '今晚最佳觀測', 'en': 'Best window tonight', 'ja': '今夜のベスト時間帯' },
   'info.planning.windowDetail':      { 'zh-Hant': '小時，仰角 ≥ 30° 且海上昏影後', 'en': 'h above 30° altitude after astronomical dusk', 'ja': '時間、仰角 ≥ 30° かつ航海薄明終了後' },
   'info.planning.noWindow':          { 'zh-Hant': '今晚未達 30° 仰角的暗夜窗。', 'en': 'No 30°-altitude dark-sky window tonight.', 'ja': '今夜は仰角 30° を超える暗夜時間帯がありません。' },

@@ -84,3 +84,13 @@ describe('computeDailyEvents', () => {
     expect(arctic.dayLengthHours == null || arctic.dayLengthHours > 23).toBe(true);
   });
 });
+
+describe('moonrise and moonset vs JPL Horizons (Kaohsiung, December 2026)', () => {
+  // Horizons reports the first whole minute after the event.
+  const near = (key: 'moonrise' | 'moonset', want: number) => {
+    const got = [-1, 0, 1].map((d) => computeDailyEvents(Math.round(want) + d - 120.3014 / 360, 22.6273, 120.3014)[key]);
+    return Math.min(...got.map((g) => (g == null ? Infinity : Math.abs(g - want) * 1440)));
+  };
+  it.each([2461378.250694444, 2461380.325694445, 2461382.402777778, 2461384.477083333, 2461386.540972222])('moonrise JD %f', (jd) => expect(near('moonrise', jd)).toBeLessThan(1.5));
+  it.each([2461377.71875, 2461379.765972222, 2461381.820833333, 2461383.886111111, 2461385.959722222])('moonset JD %f', (jd) => expect(near('moonset', jd)).toBeLessThan(1.5));
+});

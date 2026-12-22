@@ -1,12 +1,17 @@
+import type { Vector3 } from 'three';
 import { gmstRad } from './topocentric';
+import { sunPositionEcliptic } from './solarPosition';
+import { moonPositionEcliptic } from './lunarPosition';
+import { meanObliquityRad } from './precession';
+import { tdtFromUtcJd } from './timeScales';
+import { minimise } from './syzygy';
 
 /**
  * Daily-cycle calculations for an observer at a given lat/lon: sun and
  * moon rise/set, civil/nautical/astronomical twilight, day length,
- * equation of time. Pure functions — no Vector3 dependency, just JD +
- * lat/lon in/out.
+ * equation of time. Pure functions: JD + lat/lon in, JD out.
  *
- * Method: low-precision sun/moon ephemerides (good to ~1 minute) +
+ * Method: the shared Sun/Moon series (rise/set within ~1.5 min of JPL) +
  * iterative root-finding on altitude(t) for rise/set times. Twilight
  * uses the same root-finder with different target altitude:
  *   civil:        sun altitude  = −6°
@@ -43,25 +48,20 @@ export function hourAngleDeg(raHours: number, lstDeg: number): number {
   return ha;
 }
 
-/**
- * Low-precision sun ecliptic longitude (degrees) and declination.
- * Source: Astronomical Almanac low-accuracy formulas (good to ~1 arcmin).
- */
+/** Of-date ecliptic vector → RA/Dec of date, which is what sidereal time expects. */
+function raDecOfDate(v: Vector3, jdTt: number): { raDeg: number; decDeg: number } {
+  const eps = meanObliquityRad(jdTt);
+  const y = v.y * Math.cos(eps) - v.z * Math.sin(eps);
+  const z = v.y * Math.sin(eps) + v.z * Math.cos(eps);
+  return {
+    raDeg: (Math.atan2(y, v.x) / DEG + 360) % 360,
+    decDeg: Math.asin(z / v.length()) / DEG,
+  };
+}
+
 function sunPosition(jd: number): { raDeg: number; decDeg: number } {
-  const n = jd - 2451545.0; // days since J2000
-  // Mean longitude (deg) and mean anomaly (deg).
-  const L = (280.460 + 0.9856474 * n) % 360;
-  const g = ((357.528 + 0.9856003 * n) % 360) * DEG;
-  // Ecliptic longitude with two-term equation of centre.
-  const lambda = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * DEG;
-  // Obliquity of the ecliptic (slow drift; 23.439 − 4e-7·n is fine).
-  const eps = (23.439 - 4e-7 * n) * DEG;
-  // Equatorial coords.
-  const sinDec = Math.sin(eps) * Math.sin(lambda);
-  const decDeg = Math.asin(sinDec) * 180 / Math.PI;
-  let raDeg = Math.atan2(Math.cos(eps) * Math.sin(lambda), Math.cos(lambda)) * 180 / Math.PI;
-  if (raDeg < 0) raDeg += 360;
-  return { raDeg, decDeg };
+  const tt = tdtFromUtcJd(jd);
+  return raDecOfDate(sunPositionEcliptic(tt), tt);
 }
 
 /** Sun altitude (degrees) at a given JD for an observer at (lat, lon). */
@@ -75,43 +75,9 @@ export function sunAltitudeDeg(jd: number, latDeg: number, lonDeg: number): numb
   return Math.asin(Math.max(-1, Math.min(1, sinAlt))) * 180 / Math.PI;
 }
 
-/**
- * Low-precision moon ecliptic longitude / latitude / parallax. Brown's
- * theory of the moon truncated to a few main terms (good to ~0.1° on
- * ecliptic longitude — plenty for rise/set computation since the ±1
- * minute uncertainty from limb / refraction dominates).
- */
 function moonPosition(jd: number): { raDeg: number; decDeg: number } {
-  const n = jd - 2451545.0;
-  const T = n / 36525;
-  // Mean longitudes (degrees).
-  const Lp = 218.316 + 13.176396 * n;
-  const M  = 134.963 + 13.064993 * n;
-  const F  = 93.272  + 13.229350 * n;
-  const D  = 297.850 + 12.190749 * n; // mean elongation
-  void T;
-  const lambda = (Lp
-    + 6.289 * Math.sin(M * DEG)
-    - 1.274 * Math.sin((M - 2 * D) * DEG)
-    + 0.658 * Math.sin(2 * D * DEG)
-    - 0.186 * Math.sin((2 * M - 2 * D) * DEG)
-    - 0.059 * Math.sin((2 * M) * DEG)
-    - 0.057 * Math.sin((M + 2 * D) * DEG)
-    + 0.053 * Math.sin((M + 2 * D - 2 * D) * DEG)
-  ) * DEG;
-  const beta = (5.128 * Math.sin(F * DEG)
-    + 0.281 * Math.sin((M + F) * DEG)
-    - 0.278 * Math.sin((M - F) * DEG)
-  ) * DEG;
-  const eps = (23.439 - 4e-7 * n) * DEG;
-  // Convert ecliptic → equatorial.
-  const sinDec = Math.sin(beta) * Math.cos(eps) + Math.cos(beta) * Math.sin(eps) * Math.sin(lambda);
-  const decDeg = Math.asin(Math.max(-1, Math.min(1, sinDec))) * 180 / Math.PI;
-  const y = Math.sin(lambda) * Math.cos(eps) - Math.tan(beta) * Math.sin(eps);
-  const x = Math.cos(lambda);
-  let raDeg = Math.atan2(y, x) * 180 / Math.PI;
-  if (raDeg < 0) raDeg += 360;
-  return { raDeg, decDeg };
+  const tt = tdtFromUtcJd(jd);
+  return raDecOfDate(moonPositionEcliptic(tt), tt);
 }
 
 /** Moon altitude (degrees) at a given JD for an observer at (lat, lon). */
@@ -220,14 +186,8 @@ export function computeDailyEvents(
   const moonrise = findCrossing(moonAlt, jdLocalNoon, win, MOON_HORIZON, 'rise');
   const moonset  = findCrossing(moonAlt, jdLocalNoon, win, MOON_HORIZON, 'set');
 
-  // Solar noon: hour-angle = 0 ↔ sun's RA = LST.
-  // Approximate: bracket maximum altitude in the window.
-  let solarNoon: number | null = null;
-  let bestAlt = -Infinity;
-  for (let jd = jdLocalNoon - 0.5; jd <= jdLocalNoon + 0.5; jd += 1 / 1440) {
-    const a = sunAlt(jd);
-    if (a > bestAlt) { bestAlt = a; solarNoon = jd; }
-  }
+  // Over ±12 h around noon the Sun's altitude has a single maximum.
+  const solarNoon = minimise((jd) => -sunAlt(jd), jdLocalNoon - 0.5, jdLocalNoon + 0.5);
 
   const dayLengthHours = (sunrise != null && sunset != null && sunset > sunrise)
     ? (sunset - sunrise) * 24

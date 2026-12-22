@@ -444,6 +444,13 @@
         font-size: 11px;
         color: rgba(220,230,245,0.85);
       }
+      .altitude-curve { margin-top: 8px; touch-action: pan-y; }
+      .altitude-curve svg { display: block; width: 100%; height: auto; border-radius: 4px; }
+      .altitude-curve svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .altitude-curve-readout {
+        min-height: 16px; margin-top: 2px; font-size: 11px;
+        color: var(--text-dim); font-variant-numeric: tabular-nums;
+      }
       #info-panel .planning-window .strong { color: var(--accent); font-weight: 600; }
       #info-panel .info-layers {
         display: flex;

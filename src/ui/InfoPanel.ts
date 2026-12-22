@@ -4,6 +4,7 @@ import type { SimulationClock } from '../time/SimulationClock';
 import type { CameraController } from '../controls/CameraController';
 import type { EventsPanel } from './EventsPanel';
 import { formatEventDate } from './readoutFormat';
+import { AltitudeCurve } from './AltitudeCurve';
 import { AU_KM } from '../physics/constants';
 import { J2_BODIES, computeJ2SecularRates, J2PerturbedKeplerPropagator } from '../physics/j2Perturbation';
 import { habitableZoneAUExtended, classifyHabitability, type HabitabilityBucket } from '../physics/habitableZone';
@@ -182,6 +183,7 @@ export class InfoPanel {
   private readonly subtitleEl: HTMLElement;
   private readonly dataEl: HTMLElement;
   private readonly planningEl: HTMLElement;
+  private readonly altitudeCurve = new AltitudeCurve();
   private readonly extraEl: HTMLElement;
   private currentId: string | null = null;
   /** Cached named-star object so the GoTo button can re-aim with proper motion. */
@@ -1533,7 +1535,31 @@ export class InfoPanel {
     this.dataEl.insertAdjacentHTML('beforeend', dynHtml);
     void fixed;
 
-    this.renderPlanning(d.id);
+    this.schedulePlanning(d.id);
+  }
+
+  private planningTimer: ReturnType<typeof setTimeout> | null = null;
+  private planningAt = 0;
+  private planningBody = '';
+
+  /**
+   * The clock notifies every frame but the card runs several root-finds, so
+   * cap it at 4 Hz. The trailing call matters when a time jump lands inside
+   * the quiet period of a paused clock.
+   */
+  private schedulePlanning(bodyId: string): void {
+    const wait = 250 - (performance.now() - this.planningAt);
+    const shown = this.planningEl.childElementCount > 0 && this.planningBody === bodyId;
+    if (wait > 0 && shown) {
+      this.planningTimer ??= setTimeout(() => {
+        this.planningTimer = null;
+        if (this.currentId === bodyId) this.schedulePlanning(bodyId);
+      }, wait);
+      return;
+    }
+    this.planningAt = performance.now();
+    this.planningBody = bodyId;
+    this.renderPlanning(bodyId);
   }
 
   /**
@@ -1645,15 +1671,24 @@ export class InfoPanel {
       }
     }
 
-    this.planningEl.innerHTML =
-      `<div class="planning-card">` +
+    // Only the text half is rewritten per tick: re-parenting the chart would
+    // drop its hover and keyboard focus.
+    let text = this.planningEl.querySelector<HTMLElement>('[data-role="planning-text"]');
+    if (!text) {
+      this.planningEl.innerHTML = `<div class="planning-card"><div data-role="planning-text"></div></div>`;
+      text = this.planningEl.querySelector<HTMLElement>('[data-role="planning-text"]')!;
+      text.after(this.altitudeCurve.el);
+    }
+    this.altitudeCurve.update({
+      bodyId, bodyName: bodyName(entry.descriptor), jd, latDeg: lat, lonDeg: lon, bodyAltAt, sunAltAt,
+    });
+    text.innerHTML =
         `<div class="planning-status">${vis.statusLabel}(${t('info.row.altitude')} ${altNow >= 0 ? '+' : ''}${altNow.toFixed(1)}°)</div>` +
         `<dl class="planning-grid">` +
           rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') +
         `</dl>` +
         windowHtml +
-        nextEventHtml +
-      `</div>`;
+        nextEventHtml;
   }
 }
 
