@@ -1,7 +1,7 @@
 # Future: observer tools + rendering ideas (post-v0.8.0)
 
-**Status**: items 1 and 2 shipped in v0.10.0. Item 4 was already in the code
-(`CometTails` draws separate ion and dust tails). Item 3 is still open.
+**Status**: items 1 to 3 shipped in v0.10.0. Item 4 was already in the code
+(`CometTails` draws separate ion and dust tails).
 
 Listed roughly in recommended build order (value ÷ effort).
 
@@ -39,7 +39,7 @@ stars — the iconic "knot" of a Mars retrograde.
   path over ±N months, with date ticks along the loop.
 - **Effort**: medium. Mostly a new scene overlay + a date-range control.
 
-## 3. Analemma (+ equation of time)
+## 3. Analemma (+ equation of time) — shipped in v0.10.0
 
 The figure-8 the Sun traces over a year when observed at the same
 clock time each day.

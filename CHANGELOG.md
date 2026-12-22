@@ -6,7 +6,7 @@ versions roughly follow [SemVer](https://semver.org/) once we hit 1.0.
 
 ## [0.10.0] – 2026-12-22
 
-Observer's release: two tools for planning a night outside, and a physics
+Observer's release: new tools for planning a night outside, and a physics
 pass that checks positions against JPL, NASA, USNO and Heavens-Above.
 
 ### Added
@@ -19,12 +19,15 @@ pass that checks positions against JPL, NASA, USNO and Heavens-Above.
   twilight and dark bands, hover and arrow-key readout.
 - **Retrograde path**: the planning card gives each planet's next retrograde
   dates and can draw the loop on the sky, with the backward stretch in orange.
+- **Analemma**: the Sun's card draws its yearly figure-8 for the current
+  clock time (noon after dark). The equation of time behind it matches JPL
+  Horizons to 1 s.
 - **Scale bar** in real-scale mode, and a one-line note on what each scale
   mode does to sizes and distances.
 - Events list and planning card show **local date and time** for moon phases,
   eclipses, equinoxes and solstices, and name the eclipse type.
 - Reference tests against JPL Horizons, NASA, USNO and Heavens-Above
-  (390 → 473 tests).
+  (390 → 483 tests).
 
 ### Fixed
 - **Mixed reference frames**: the Moon and sidereal time (equinox of date)
@@ -37,6 +40,7 @@ pass that checks positions against JPL, NASA, USNO and Heavens-Above.
   the maximum width could be reported at half its value.
 - **Moonrise and moonset** were up to 4 minutes off; now about 1 minute.
 - Moon longitude error against JPL: 19″ → 4″ rms. Sun: 14″ → 5.5″ rms.
+- The Sun's card never showed its distance, angular diameter and magnitude.
 - Accuracy panel claimed ~0.01° for every planet; Jupiter and Saturn are
   worse than that, and it now says so.
 

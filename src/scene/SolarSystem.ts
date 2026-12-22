@@ -54,6 +54,7 @@ import { CometTails } from './CometTails';
 import { CelestialGrids } from './CelestialGrids';
 import { LunarMansionsLayer } from './LunarMansionsLayer';
 import { RetrogradeLayer } from './RetrogradeLayer';
+import { AnalemmaLayer } from './AnalemmaLayer';
 import { GalacticDisk } from './GalacticDisk';
 import { LocalGroupGalaxies } from './LocalGroupGalaxies';
 import { SharplessLayer } from './SharplessLayer';
@@ -107,6 +108,7 @@ export class SolarSystem {
   private celestialGrids: CelestialGrids | null = null;
   private lunarMansions: LunarMansionsLayer | null = null;
   readonly retrograde = new RetrogradeLayer();
+  readonly analemma = new AnalemmaLayer();
   private galacticDisk: GalacticDisk | null = null;
   private localGroup: LocalGroupGalaxies | null = null;
   private sharpless: SharplessLayer | null = null;
@@ -225,6 +227,7 @@ export class SolarSystem {
     this.lunarMansions = new LunarMansionsLayer();
     this.scene.add(this.lunarMansions.object);
     this.scene.add(this.retrograde.object);
+    this.scene.add(this.analemma.object);
     // 3D Milky Way disk — only visible at the galactic tier of the
     // scale-tier zoom-out. Lazy-built once the layer is requested so it
     // doesn't burn ~30k vertex-buffer entries on first paint.

@@ -6,6 +6,7 @@ import type { EventsPanel } from './EventsPanel';
 import { formatEventDate } from './readoutFormat';
 import { AltitudeCurve } from './AltitudeCurve';
 import { RetrogradeCard } from './RetrogradeCard';
+import { AnalemmaCard } from './AnalemmaCard';
 import { AU_KM } from '../physics/constants';
 import { J2_BODIES, computeJ2SecularRates, J2PerturbedKeplerPropagator } from '../physics/j2Perturbation';
 import { habitableZoneAUExtended, classifyHabitability, type HabitabilityBucket } from '../physics/habitableZone';
@@ -186,6 +187,7 @@ export class InfoPanel {
   private readonly planningEl: HTMLElement;
   private readonly altitudeCurve = new AltitudeCurve();
   private retrogradeCard: RetrogradeCard | null = null;
+  private analemmaCard: AnalemmaCard | null = null;
   private readonly extraEl: HTMLElement;
   private currentId: string | null = null;
   /** Cached named-star object so the GoTo button can re-aim with proper motion. */
@@ -1454,21 +1456,23 @@ export class InfoPanel {
   private renderDynamic(): void {
     if (!this.currentId) return;
     const entry = this.solarSystem.getBody(this.currentId);
-    if (!entry || !entry.descriptor.propagator) return;
+    if (!entry) return;
     const d = entry.descriptor;
+    // The Sun is the origin, so it has no propagator but still has live rows.
+    if (!d.propagator && d.id !== 'sun') return;
 
     const jd = this.clock.getJd();
-    const sv = d.propagator!.stateAt(jd);
-    const dist = sv.position.length();
-    const speed = sv.velocity.length();
-    const speedKmS = speed * AU_KM / 86400;
-
-    const parentDesc = d.parentId ? this.solarSystem.getBody(d.parentId)?.descriptor : undefined;
-    const parentName = parentDesc ? bodyName(parentDesc) : t('info.parent.sun');
-    const dynRows: [string, string][] = [
-      [`${t('info.row.distToParent')}${parentName}`, `${formatNumber(dist, 4)} AU`],
-      [t('info.row.orbitalSpeed'), `${formatNumber(speedKmS, 2)} km/s`],
-    ];
+    const sv = d.propagator?.stateAt(jd);
+    const dynRows: [string, string][] = [];
+    if (sv) {
+      const speedKmS = sv.velocity.length() * AU_KM / 86400;
+      const parentDesc = d.parentId ? this.solarSystem.getBody(d.parentId)?.descriptor : undefined;
+      const parentName = parentDesc ? bodyName(parentDesc) : t('info.parent.sun');
+      dynRows.push(
+        [`${t('info.row.distToParent')}${parentName}`, `${formatNumber(sv.position.length(), 4)} AU`],
+        [t('info.row.orbitalSpeed'), `${formatNumber(speedKmS, 2)} km/s`],
+      );
+    }
 
     // Field-observable rows (airmass / 距月球 / 地平警示) — only when in
     // observer mode AND body has a topocentric alt/az we can resolve.
@@ -1493,7 +1497,7 @@ export class InfoPanel {
     // Only computed for solar-system bodies (not stars, not Sun itself).
     // For the Moon we feed its geocentric position (its propagator is
     // Earth-relative); for everything else we feed heliocentric.
-    if (d.category !== 'star' && d.id !== 'sun') {
+    if (sv && d.category !== 'star') {
       const earth = this.solarSystem.getBody('earth');
       const earthHelio = earth?.descriptor.propagator?.stateAt(jd).position;
       if (earthHelio) {
@@ -1575,7 +1579,13 @@ export class InfoPanel {
       this.planningEl.innerHTML = '';
       return;
     }
-    // Skip planning for stars and Sun's parent-less location.
+    if (bodyId === 'sun') {
+      const card = this.analemmaCard ??= new AnalemmaCard(this.solarSystem.analemma, this.cameraCtl);
+      card.update(this.clock.getJd());
+      if (card.el.parentElement !== this.planningEl) this.planningEl.replaceChildren(card.el);
+      return;
+    }
+    // Skip planning for stars.
     const entry = this.solarSystem.getBody(bodyId);
     if (!entry || entry.descriptor.category === 'star') {
       this.planningEl.innerHTML = '';
