@@ -445,7 +445,7 @@
         color: rgba(220,230,245,0.85);
       }
       .altitude-curve { margin-top: 8px; touch-action: pan-y; }
-      .altitude-curve svg { display: block; width: 100%; height: auto; border-radius: 4px; }
+      .altitude-curve svg { display: block; width: 100%; max-width: 280px; margin: 0 auto; height: auto; border-radius: 4px; }
       .altitude-curve svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .altitude-curve-readout {
         min-height: 16px; margin-top: 2px; font-size: 11px;
@@ -693,6 +693,18 @@
         z-index: 50;
         pointer-events: none;
       }
+
+      #scale-bar {
+        position: fixed; bottom: 34px; left: 50%; transform: translateX(-50%);
+        z-index: 50; pointer-events: none; text-align: center;
+        font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums;
+      }
+      #scale-bar [data-role="bar"] {
+        height: 5px; margin: 0 auto 3px;
+        border: 1px solid var(--text-dim); border-top: 0;
+      }
+      #scale-bar [data-role="label"] { color: var(--text); }
+      body.mobile-ui #scale-bar { display: none; }
 
       /* Observer-mode aiming reticle: center crosshair + FPS-style compass tape. */
       #observer-reticle {
@@ -2719,6 +2731,7 @@
          style="display:none;margin-top:8px;font-size:11px;color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent);"></a>
     </div>
 
+    <div id="scale-bar" hidden><div data-role="bar"></div><div data-role="label"></div><div data-role="note"></div></div>
     <div id="hint" data-i18n="hint.usage">滑鼠左鍵旋轉、滾輪縮放、右鍵平移 · 點選天體查看資訊 · ⌘/Ctrl+F 搜尋</div>
 
     <!-- Stellarium-style selection marker: 4 corner brackets that follow

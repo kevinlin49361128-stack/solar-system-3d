@@ -17,10 +17,12 @@ pass that checks positions against JPL, NASA, USNO and Heavens-Above.
   the simulated time, it says so and shows no passes.
 - **Altitude-through-the-night curve** on the planning card, with day,
   twilight and dark bands, hover and arrow-key readout.
+- **Scale bar** in real-scale mode, and a one-line note on what each scale
+  mode does to sizes and distances.
 - Events list and planning card show **local date and time** for moon phases,
   eclipses, equinoxes and solstices, and name the eclipse type.
 - Reference tests against JPL Horizons, NASA, USNO and Heavens-Above
-  (390 → 460 tests).
+  (390 → 466 tests).
 
 ### Fixed
 - **Mixed reference frames**: the Moon and sidereal time (equinox of date)
@@ -37,6 +39,7 @@ pass that checks positions against JPL, NASA, USNO and Heavens-Above.
   worse than that, and it now says so.
 
 ### Changed
+- Bundled offline satellite elements refreshed (epoch 2026-12-22).
 - Vite 8.4, Vitest 4.1.12, puppeteer-core 26, sharp 0.35; `npm audit` for
   shipped dependencies reports 0 issues.
 

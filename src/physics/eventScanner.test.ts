@@ -56,11 +56,11 @@ describe('scanEvents — 2025 calendar year', () => {
     expect(ev().filter((e) => e.kind === 'full-moon').length).toBe(12);
   });
 
-  it('season markers match published 2025 times to 6 minutes', () => {
+  it('season markers match published 2025 times to 4 minutes', () => {
     const got = ev().filter((e) => e.kind === 'equinox' || e.kind === 'solstice').map((e) => e.date.getTime());
     const want = ['2025-03-20T09:01Z', '2025-06-21T02:42Z', '2025-09-22T18:19Z', '2025-12-21T15:03Z'].map(Date.parse);
     expect(got.length).toBe(4);
-    want.forEach((w, i) => expect(Math.abs(got[i] - w)).toBeLessThan(6 * 60_000));
+    want.forEach((w, i) => expect(Math.abs(got[i] - w)).toBeLessThan(4 * 60_000));
   });
 
   it('detects exactly the 4 equinox/solstice markers near their canonical dates', () => {

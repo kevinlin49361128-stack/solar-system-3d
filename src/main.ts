@@ -29,6 +29,7 @@ import { PerfHUD } from './ui/PerfHUD';
 import { OnboardingTour } from './ui/OnboardingTour';
 import { PrecisionInfoPanel } from './ui/PrecisionInfoPanel';
 import { NBodyDiagnostics } from './ui/NBodyDiagnostics';
+import { ScaleBar } from './ui/ScaleBar';
 import { TonightPlanPanel } from './ui/TonightPlanPanel';
 import { ObservationLogPanel } from './ui/ObservationLogPanel';
 import { ObservationQueuePanel } from './ui/ObservationQueuePanel';
@@ -394,6 +395,8 @@ new NBodyDiagnostics(solarSystem);
 // Night-vision (red-light) mode for field observers. Toggle button next
 // to hamburger; 'R' key shortcut. State persisted across sessions.
 setupNightVision();
+
+const scaleBar = new ScaleBar();
 
 // "今晚看什麼" — ranked observable list. Open from the Observe tab button.
 const tonightPlan = new TonightPlanPanel(cameraCtl, infoPanel, clock, solarSystem);
@@ -1408,6 +1411,15 @@ function tick(now: number): void {
   if (jupiter) jupiter.mesh.setDriftPhase(((jd - 2451545.0) / 0.413) * 0.0084 % 1);
   if (saturn)  saturn.mesh.setDriftPhase(((jd - 2451545.0) / 0.444) * 0.0072 % 1);
   updateSkyForObserver();
+  scaleBar.update({
+    mode: scaleCtl.getMode(),
+    distance: cameraCtl.getOrbitDistance(),
+    fovDeg: cameraCtl.camera.fov,
+    viewportHeight: window.innerHeight,
+    // Star and galaxy tiers use their own units; exoplanet systems force log mode.
+    visible: cameraCtl.getMode() !== 'observer' && tierCtl.getTier() === 'system'
+      && !solarSystem.isExoplanetSystemActive(),
+  });
   readouts.updateObserverReticle();
   readouts.updateSelectionMarker();
   if (calcPanel.isOpen()) {

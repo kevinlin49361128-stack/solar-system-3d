@@ -477,6 +477,9 @@ export class CameraController {
     return { altDeg, azDeg: azRad * 180 / Math.PI };
   }
 
+  /** Camera to orbit pivot, scene units. */
+  getOrbitDistance(): number { return this.camera.position.distanceTo(this.orbit.target); }
+
   getObserverLocation(): { lat: number; lon: number } {
     return { lat: this.observerLat, lon: this.observerLon };
   }

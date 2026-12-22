@@ -142,6 +142,9 @@ const TRANSLATIONS: Record<string, Record<Lang, string>> = {
   'camera.follow': { 'zh-Hant': '跟隨選定天體', 'en': 'Follow Selected', 'ja': '天体追跡' },
 
   // Scale modes
+  'scaleBar.real': { 'zh-Hant': '真實比例（只有太陽放大 8 倍），比例尺以畫面中心的距離為準', 'en': 'True scale (only the Sun is enlarged, 8×). Bar applies at the centre of view.', 'ja': '実寸（太陽のみ8倍に拡大）。目盛りは画面中心の距離での値です。' },
+  'scaleBar.log': { 'zh-Hant': '對數距離，天體放大 80 倍（太陽 240 倍），所以沒有單一比例尺', 'en': 'Log distances, bodies enlarged 80× (the Sun 240×), so no single scale bar applies', 'ja': '対数距離、天体は80倍（太陽は240倍）に拡大。そのため単一の縮尺はありません' },
+  'scaleBar.schematic': { 'zh-Hant': '示意圖：距離經過壓縮，天體大小不成比例', 'en': 'Schematic: distances are compressed and body sizes are not to scale', 'ja': '模式図：距離は圧縮、天体の大きさは比例しません' },
   'scale.schematic': { 'zh-Hant': '示意', 'en': 'Schematic', 'ja': '模式' },
   'scale.log': { 'zh-Hant': '對數', 'en': 'Log', 'ja': '対数' },
   'scale.real': { 'zh-Hant': '真實', 'en': 'Real', 'ja': '実寸' },
@@ -643,7 +646,7 @@ const TRANSLATIONS: Record<string, Record<Lang, string>> = {
   'curve.twilight':                  { 'zh-Hant': '曙暮光', 'en': 'twilight', 'ja': '薄明' },
   'curve.dark':                      { 'zh-Hant': '暗夜', 'en': 'dark', 'ja': '暗夜' },
   'curve.below':                     { 'zh-Hant': '在地平線下', 'en': 'below horizon', 'ja': '地平線下' },
-  'curve.hint':                      { 'zh-Hant': '黃線是現在，虛線是適合觀測的 30°。', 'en': 'Yellow: now. Dashed: 30°, good for observing.', 'ja': '黄線は現在、破線は観測に適した 30°。' },
+  'curve.hint':                      { 'zh-Hant': '黃線是現在，虛線是適合觀測的 30°。時間為觀測地的平太陽時。', 'en': 'Yellow: now. Dashed: 30°, good for observing. Times are local mean solar time at the site.', 'ja': '黄線は現在、破線は観測に適した 30°。時刻は観測地の平均太陽時。' },
   'info.planning.tonightBest':       { 'zh-Hant': '今晚最佳觀測', 'en': 'Best window tonight', 'ja': '今夜のベスト時間帯' },
   'info.planning.windowDetail':      { 'zh-Hant': '小時，仰角 ≥ 30° 且海上昏影後', 'en': 'h above 30° altitude after astronomical dusk', 'ja': '時間、仰角 ≥ 30° かつ航海薄明終了後' },
   'info.planning.noWindow':          { 'zh-Hant': '今晚未達 30° 仰角的暗夜窗。', 'en': 'No 30°-altitude dark-sky window tonight.', 'ja': '今夜は仰角 30° を超える暗夜時間帯がありません。' },
