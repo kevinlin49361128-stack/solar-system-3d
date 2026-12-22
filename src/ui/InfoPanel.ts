@@ -5,6 +5,7 @@ import type { CameraController } from '../controls/CameraController';
 import type { EventsPanel } from './EventsPanel';
 import { formatEventDate } from './readoutFormat';
 import { AltitudeCurve } from './AltitudeCurve';
+import { RetrogradeCard } from './RetrogradeCard';
 import { AU_KM } from '../physics/constants';
 import { J2_BODIES, computeJ2SecularRates, J2PerturbedKeplerPropagator } from '../physics/j2Perturbation';
 import { habitableZoneAUExtended, classifyHabitability, type HabitabilityBucket } from '../physics/habitableZone';
@@ -184,6 +185,7 @@ export class InfoPanel {
   private readonly dataEl: HTMLElement;
   private readonly planningEl: HTMLElement;
   private readonly altitudeCurve = new AltitudeCurve();
+  private retrogradeCard: RetrogradeCard | null = null;
   private readonly extraEl: HTMLElement;
   private currentId: string | null = null;
   /** Cached named-star object so the GoTo button can re-aim with proper motion. */
@@ -1677,7 +1679,20 @@ export class InfoPanel {
     if (!text) {
       this.planningEl.innerHTML = `<div class="planning-card"><div data-role="planning-text"></div></div>`;
       text = this.planningEl.querySelector<HTMLElement>('[data-role="planning-text"]')!;
-      text.after(this.altitudeCurve.el);
+      this.retrogradeCard ??= new RetrogradeCard(this.solarSystem.retrograde, (ra, dec) => {
+        const aa = cam.getStarAltAz(ra, dec);
+        if (!aa || aa.altDeg < 0) return;
+        cam.setObserverFollow(null);
+        cam.setObserverLook(aa.azDeg, aa.altDeg);
+      });
+      text.after(this.altitudeCurve.el, this.retrogradeCard.el);
+    }
+    const planet = entry.descriptor.propagator;
+    const earth = this.solarSystem.getBody('earth')?.descriptor.propagator;
+    if (entry.descriptor.category === 'planet' && bodyId !== 'earth' && planet && earth) {
+      this.retrogradeCard?.update(bodyId, jd, (x) => planet.stateAt(x).position, (x) => earth.stateAt(x).position);
+    } else {
+      this.retrogradeCard?.hide();
     }
     this.altitudeCurve.update({
       bodyId, bodyName: bodyName(entry.descriptor), jd, latDeg: lat, lonDeg: lon, bodyAltAt, sunAltAt,

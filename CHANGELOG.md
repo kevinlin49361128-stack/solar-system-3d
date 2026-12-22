@@ -17,12 +17,14 @@ pass that checks positions against JPL, NASA, USNO and Heavens-Above.
   the simulated time, it says so and shows no passes.
 - **Altitude-through-the-night curve** on the planning card, with day,
   twilight and dark bands, hover and arrow-key readout.
+- **Retrograde path**: the planning card gives each planet's next retrograde
+  dates and can draw the loop on the sky, with the backward stretch in orange.
 - **Scale bar** in real-scale mode, and a one-line note on what each scale
   mode does to sizes and distances.
 - Events list and planning card show **local date and time** for moon phases,
   eclipses, equinoxes and solstices, and name the eclipse type.
 - Reference tests against JPL Horizons, NASA, USNO and Heavens-Above
-  (390 → 466 tests).
+  (390 → 473 tests).
 
 ### Fixed
 - **Mixed reference frames**: the Moon and sidereal time (equinox of date)

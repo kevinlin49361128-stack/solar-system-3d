@@ -168,7 +168,7 @@ const TRANSLATIONS: Record<string, Record<Lang, string>> = {
   'display.gridHorizontal': { 'zh-Hant': '地平網（觀測模式）', 'en': 'Horizontal (observer mode)', 'ja': '地平座標（観測モード）' },
   'display.fovRings': { 'zh-Hant': 'Telrad 視野圈 (0.5°/2°/4°)', 'en': 'Telrad finder rings (0.5°/2°/4°)', 'ja': 'Telrad ファインダー (0.5°/2°/4°)' },
   'display.fovReadout': { 'zh-Hant': '視場資訊（FOV / 倍率 / 等效焦距）', 'en': 'FOV readout (FOV / magnification / equiv. focal length)', 'ja': '視野情報（FOV / 倍率 / 等価焦点距離）' },
-  'display.lunarMansions': { 'zh-Hant': '中華二十八宿', 'en': 'Chinese 28 lunar mansions', 'ja': '中国二十八宿' },
+  'display.lunarMansions': { 'zh-Hant': '二十八宿', 'en': '28 lunar mansions', 'ja': '二十八宿' },
   'display.satellites': { 'zh-Hant': '近地衛星 (ISS等)', 'en': 'LEO satellites (ISS, etc.)', 'ja': '地球周回衛星 (ISS等)' },
 
   // Reference frame (heliocentric / geocentric)
@@ -641,6 +641,11 @@ const TRANSLATIONS: Record<string, Record<Lang, string>> = {
   },
 
   // InfoPanel — observation planning window
+  'retro.period':                    { 'zh-Hant': '逆行：{from} 至 {to}（軌跡中橘色是逆行，白點是每月 1 日）', 'en': 'Retrograde: {from} to {to} (orange on the path; white dots mark the 1st of each month)', 'ja': '逆行：{from} 〜 {to}（軌跡の橙色が逆行、白い点は毎月1日）' },
+  'retro.draw':                      { 'zh-Hant': '在星空上畫出軌跡', 'en': 'Draw the path on the sky', 'ja': '星空に軌跡を描く' },
+  'retro.hide':                      { 'zh-Hant': '清除軌跡', 'en': 'Clear the path', 'ja': '軌跡を消す' },
+  'retro.start':                     { 'zh-Hant': '開始逆行', 'en': 'Turns retrograde', 'ja': '逆行開始' },
+  'retro.end':                       { 'zh-Hant': '恢復順行', 'en': 'Turns prograde', 'ja': '順行に戻る' },
   'curve.title':                     { 'zh-Hant': '今晚高度變化', 'en': 'Altitude tonight', 'ja': '今夜の高度変化' },
   'curve.day':                       { 'zh-Hant': '白天', 'en': 'day', 'ja': '昼' },
   'curve.twilight':                  { 'zh-Hant': '曙暮光', 'en': 'twilight', 'ja': '薄明' },

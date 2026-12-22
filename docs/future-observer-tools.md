@@ -1,6 +1,7 @@
 # Future: observer tools + rendering ideas (post-v0.8.0)
 
-**Status**: item 1 shipped in v0.10.0. Items 2–4 are still open.
+**Status**: items 1 and 2 shipped in v0.10.0. Item 4 was already in the code
+(`CometTails` draws separate ion and dust tails). Item 3 is still open.
 
 Listed roughly in recommended build order (value ÷ effort).
 
@@ -23,7 +24,7 @@ peaks mag −3.1, visible 6 min."
 - **Effort**: low–medium. The hard part (SGP4) exists; this is a
   visibility scan + a UI panel.
 
-## 2. Retrograde motion tracer
+## 2. Retrograde motion tracer — shipped in v0.10.0
 
 Plot the apparent looping path a planet traces against the background
 stars — the iconic "knot" of a Mars retrograde.
@@ -51,7 +52,7 @@ clock time each day.
   optionally a small equation-of-time graph.
 - **Effort**: low–medium. Self-contained.
 
-## 4. Comet dual tails (rendering refinement)
+## 4. Comet dual tails — already implemented
 
 Split a comet's tail into the two physically-distinct tails:
 - **Ion tail** — straight, points anti-solar (solar wind driven).

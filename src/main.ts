@@ -1448,6 +1448,8 @@ function updateSkyForObserver(): void {
   const atmo = solarSystem.getAtmosphereSky();
   const terrain = solarSystem.getLocalTerrain();
   const atmoOverlay = solarSystem.getAtmosphereOverlay();
+  // The path is a view from Earth; from anywhere else it would mislead.
+  solarSystem.retrograde.object.visible = cameraCtl.getMode() === 'observer';
   if (cameraCtl.getMode() !== 'observer') {
     if (atmo) atmo.setVisible(false);
     solarSystem.getHosekWilkieSky()?.setVisible(false);
