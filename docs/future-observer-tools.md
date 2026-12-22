@@ -1,15 +1,12 @@
 # Future: observer tools + rendering ideas (post-v0.8.0)
 
-**Status**: captured, deferred. Decided after v0.8.0 shipped — the user
-wants all four, but is pausing new feature work until the Lemon Squeezy
-donation store clears its review (see `TODO_SPONSORS_ACTIVATION.md`).
-Pick these up once that's unblocked.
+**Status**: item 1 shipped in v0.10.0. Items 2–4 are still open.
 
 Listed roughly in recommended build order (value ÷ effort).
 
 ---
 
-## 1. ISS / satellite visible-pass predictor  ⭐ recommended first
+## 1. ISS / satellite visible-pass predictor — shipped in v0.10.0
 
 "Next visible ISS pass from your location: tonight 21:43, rises NW,
 peaks mag −3.1, visible 6 min."

@@ -4,6 +4,42 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions roughly follow [SemVer](https://semver.org/) once we hit 1.0.
 
+## [0.10.0] – 2026-12-22
+
+Observer's release: two tools for planning a night outside, and a physics
+pass that checks positions against JPL, NASA, USNO and Heavens-Above.
+
+### Added
+- **Naked-eye satellite passes** in Tonight's plan: ISS, Tiangong and Hubble
+  for the next 3 days, with start time, direction, peak altitude, estimated
+  magnitude and whether the satellite fades into shadow. Matches
+  Heavens-Above to within 10 s. If the orbit data is more than 10 days from
+  the simulated time, it says so and shows no passes.
+- **Altitude-through-the-night curve** on the planning card, with day,
+  twilight and dark bands, hover and arrow-key readout.
+- Events list and planning card show **local date and time** for moon phases,
+  eclipses, equinoxes and solstices, and name the eclipse type.
+- Reference tests against JPL Horizons, NASA, USNO and Heavens-Above
+  (390 → 460 tests).
+
+### Fixed
+- **Mixed reference frames**: the Moon and sidereal time (equinox of date)
+  were combined with J2000 planets and stars, about 0.37° apart by 2026.
+  Everything now meets in J2000.
+- **Missing full moons**: 2 of the 12 in 2025 were never listed, and phase
+  times were only good to a few hours. All 24 phases of 2025 now match USNO
+  to 2 minutes.
+- **Eclipse paths** use the true Sun–Moon axis, ΔT and the WGS-84 ellipsoid;
+  the maximum width could be reported at half its value.
+- **Moonrise and moonset** were up to 4 minutes off; now about 1 minute.
+- Moon longitude error against JPL: 19″ → 4″ rms. Sun: 14″ → 5.5″ rms.
+- Accuracy panel claimed ~0.01° for every planet; Jupiter and Saturn are
+  worse than that, and it now says so.
+
+### Changed
+- Vite 8.4, Vitest 4.1.12, puppeteer-core 26, sharp 0.35; `npm audit` for
+  shipped dependencies reports 0 issues.
+
 ## [0.9.0] – 2026-06-12
 
 Hardening + correctness release. No new headline feature — instead a

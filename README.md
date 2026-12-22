@@ -103,22 +103,25 @@ Helper 是獨立 repo：<https://github.com/kevinlin49361128-stack/solar-system-
 npm run test
 ```
 
-目前 **390 個測試 / 37 個檔案** 全綠：
+目前 **460 個測試 / 41 個檔案** 全綠：
 
 - **`kepler.test.ts`**：solver 在 e=0..0.995 全 M 範圍收斂、Halley 級高 e 回歸測試（防止之前的 Newton 噴飛 bug 復發）
-- **`topocentric.test.ts`**：GMST 在 J2000 ≈ 280.46°、每日 +0.985° sidereal drift、observer frame 三軸正交、precession 100 年位移 1.0–1.6°、Bennett 折射對標準參考值
+- **`topocentric.test.ts`**：GMST 在 J2000 ≈ 280.46°、每日 +0.985° sidereal drift、observer frame 三軸正交、Bennett 折射對標準參考值
 - **`frame.test.ts`**：黃道→場景軸映射、長度保留、不修改輸入
+- **`frames.jpl.test.ts`**：太陽、月球、五大行星的方位仰角對 JPL Horizons；日月黃經黃緯跨 6 年抽樣
+- **`syzygy.test.ts`** / **`eclipsePath.test.ts`**：2025 全年 24 次朔望對 USNO（2 分鐘內）、2025–2027 全部 13 次日月食對 NASA
+- **`satellitePasses.test.ts`**：台北過境對 Heavens-Above（10 秒內）
 - 加上 nbody / lagrange / event scanner / exoplanet propagator / galactic frame 等覆蓋
 
 UI / 整合測試還沒做（成本較高，物理回歸測試已經是 high-bug-density 區域的覆蓋）。
 
 ## Roadmap
 
-**最近 ship**：銀河系飛越 + 12 顆系外行星宿主 click-to-land、Lagrange L1–L5 即時計算、click-through Physics under the hood 透明面板、Trojan 群點視覺化、PWA 安裝。
+**最近 ship**：肉眼可見衛星過境預報、今晚高度曲線、日月食與月相對 JPL / NASA / USNO 校準、銀河系飛越 + 12 顆系外行星宿主 click-to-land、Lagrange L1–L5 即時計算、click-through Physics under the hood 透明面板、Trojan 群點視覺化、PWA 安裝。
 
 **桌上正在看**：HW 官方完整 LUT（quintic Bezier 過 6 control points × 10 turbidities × 2 albedos）、全 12-order WMM 替換我們的 n=3 截斷、HYG 15k 大量星表的 PM 重建（需 HYG CSV）、helper repo `npm publish`（需 `npm login`）。
 
-**已規劃的觀測者工具**（見 [`docs/future-observer-tools.md`](docs/future-observer-tools.md)）：ISS / 衛星可見過境預報、行星逆行軌跡描繪、日行跡 Analemma、彗星雙尾（離子尾 + 塵埃尾）。
+**已規劃的觀測者工具**（見 [`docs/future-observer-tools.md`](docs/future-observer-tools.md)）：行星逆行軌跡描繪、日行跡 Analemma、彗星雙尾（離子尾 + 塵埃尾）。
 
 **已知限制**：觀測者本地地形只覆蓋 ~45 km 半徑（25 個 zoom-12 tile）；HYG 15k 大量星表沒有 proper motion（拉到遠期會略錯位 — 名星 catalogue 已套用 PM + 年差光行差）；N-body 只含太陽系內主要天體，彗星與太空船不參與攝動；行動陀螺儀 AR 在多支實機上未完整驗證。
 
