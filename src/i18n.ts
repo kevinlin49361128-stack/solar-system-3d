@@ -142,7 +142,7 @@ const TRANSLATIONS: Record<string, Record<Lang, string>> = {
   'camera.follow': { 'zh-Hant': '跟隨選定天體', 'en': 'Follow Selected', 'ja': '天体追跡' },
 
   // Scale modes
-  'scaleBar.real': { 'zh-Hant': '真實比例（只有太陽放大 8 倍），比例尺以畫面中心的距離為準', 'en': 'True scale (only the Sun is enlarged, 8×). Bar applies at the centre of view.', 'ja': '実寸（太陽のみ8倍に拡大）。目盛りは画面中心の距離での値です。' },
+  'scaleBar.real': { 'zh-Hant': '行星、衛星與距離皆為真實比例，太陽放大 8 倍。比例尺以畫面中心的距離為準', 'en': 'Planets, moons and distances to scale; the Sun is enlarged 8×. Bar applies at the centre of view.', 'ja': '惑星・衛星・距離は実寸、太陽は8倍に拡大。目盛りは画面中心の距離での値です。' },
   'scaleBar.log': { 'zh-Hant': '對數距離，天體放大 80 倍（太陽 240 倍），所以沒有單一比例尺', 'en': 'Log distances, bodies enlarged 80× (the Sun 240×), so no single scale bar applies', 'ja': '対数距離、天体は80倍（太陽は240倍）に拡大。そのため単一の縮尺はありません' },
   'scaleBar.schematic': { 'zh-Hant': '示意圖：距離經過壓縮，天體大小不成比例', 'en': 'Schematic: distances are compressed and body sizes are not to scale', 'ja': '模式図：距離は圧縮、天体の大きさは比例しません' },
   'scale.schematic': { 'zh-Hant': '示意', 'en': 'Schematic', 'ja': '模式' },

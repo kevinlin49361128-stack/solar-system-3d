@@ -50,7 +50,7 @@ export class RetrogradeLayer {
 
     for (const { jd, text } of labels) {
       const map = labelTexture(text);
-      const sprite = new Sprite(new SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false }));
+      const sprite = new Sprite(new SpriteMaterial({ map, transparent: true, depthWrite: false }));
       sprite.position.copy(eclipticToScene(nearest(jd).dir).multiplyScalar(DOME_RADIUS));
       sprite.center.set(-0.04, 0.5);
       const h = 90;

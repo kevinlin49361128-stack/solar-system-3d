@@ -1450,7 +1450,9 @@ function updateSkyForObserver(): void {
   const atmoOverlay = solarSystem.getAtmosphereOverlay();
   // The path is a view from Earth; from anywhere else it would mislead.
   solarSystem.retrograde.object.visible = cameraCtl.getMode() === 'observer';
-  solarSystem.analemma.update(cameraCtl.getObserverContext(), cameraCtl.getObserverLocation());
+  if (solarSystem.analemma.getTime() != null || solarSystem.analemma.object.visible) {
+    solarSystem.analemma.update(cameraCtl.getObserverContext(), cameraCtl.getObserverLocation());
+  }
   if (cameraCtl.getMode() !== 'observer') {
     if (atmo) atmo.setVisible(false);
     solarSystem.getHosekWilkieSky()?.setVisible(false);
