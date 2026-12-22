@@ -20,7 +20,7 @@
  *   anything not matching the current version, so stale workers + caches
  *   from previous versions clean themselves up.
  */
-const CACHE_VERSION = 'v1-2026-05-07';
+const CACHE_VERSION = 'v2-2026-12-22';
 const SHELL_CACHE = `shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 
@@ -62,6 +62,10 @@ self.addEventListener('fetch', (event) => {
 
   // Cross-origin: don't intercept. Lets browser obey CORS + provider policies.
   if (url.origin !== location.origin) return;
+
+  // Live data: a cached reply would hand a returning visitor the orbits from
+  // their last visit. The app has its own offline fallback.
+  if (url.pathname.startsWith('/api/')) return;
 
   // HTML navigation: network-first so users get fresh deploys immediately;
   // fall back to cached shell when offline.

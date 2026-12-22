@@ -41,6 +41,9 @@ pass that checks positions against JPL, NASA, USNO and Heavens-Above.
 - **Moonrise and moonset** were up to 4 minutes off; now about 1 minute.
 - Moon longitude error against JPL: 19″ → 4″ rms. Sun: 14″ → 5.5″ rms.
 - The Sun's card never showed its distance, angular diameter and magnitude.
+- Returning visitors got satellite orbits cached from their previous visit;
+  the service worker no longer caches `/api/`.
+- Offline support did not always switch on, depending on load timing.
 - Accuracy panel claimed ~0.01° for every planet; Jupiter and Saturn are
   worse than that, and it now says so.
 

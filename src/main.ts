@@ -459,11 +459,14 @@ window.addEventListener('sim:mode-change', (e) => {
 // cache layer). In production the SW does shell pre-cache + same-origin
 // stale-while-revalidate; cross-origin requests pass through untouched.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
+  const register = () => {
     navigator.serviceWorker.register('/sw.js').catch((err) => {
       console.warn('SW registration failed:', err);
     });
-  });
+  };
+  // This module can finish loading after the page's load event has fired.
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
 }
 
 // Screenshot: snapshot the canvas + label overlays into a PNG. Note this
