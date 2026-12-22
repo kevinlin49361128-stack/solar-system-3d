@@ -76,3 +76,16 @@ export function formatEventDate(e: Pick<DetectedEvent, 'kind' | 'date'>): string
   const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   return MINUTE_ACCURATE.has(e.kind) ? `${day} ${p(d.getHours())}:${p(d.getMinutes())}` : day;
 }
+
+/** "MM-DD HH:MM:SS" in the device's time zone: a pass has to match the user's watch. */
+export function formatClock(jd: number): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  const d = new Date(Math.round((jd - 2440587.5) * 86400) * 1000);
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+export function deviceTimeZoneLabel(offsetMin = -new Date().getTimezoneOffset()): string {
+  const abs = Math.abs(offsetMin);
+  const m = abs % 60;
+  return `UTC${offsetMin < 0 ? '-' : '+'}${Math.floor(abs / 60)}${m ? `:${String(m).padStart(2, '0')}` : ''}`;
+}

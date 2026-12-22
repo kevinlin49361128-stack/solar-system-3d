@@ -22,6 +22,8 @@ export interface SatelliteEntry {
   description: string;
   /** NORAD catalog number — drives the live CelesTrak refresh. */
   noradId: number;
+  /** Magnitude at 1000 km and 90° phase; set only for naked-eye satellites. */
+  standardMag?: number;
   /** Bundled fallback TLE (real CelesTrak snapshot, epoch ~2026 day 164). */
   tle1: string;
   tle2: string;
@@ -35,6 +37,7 @@ export const SATELLITES: SatelliteEntry[] = [
     category: 'space-station',
     description: '1998 年發射的國際太空站，最大的人造在軌結構，每 92 分鐘繞地一圈，平均高度 ~408 km。',
     noradId: 25544,
+    standardMag: -1.8,
     tle1: '1 25544U 98067A   26164.83523427  .00008738  00000+0  16534-3 0  9990',
     tle2: '2 25544  51.6333 316.6832 0004955 182.4672 177.6293 15.49214103571238',
   },
@@ -45,6 +48,7 @@ export const SATELLITES: SatelliteEntry[] = [
     category: 'space-station',
     description: '中國 2021 年起組建的太空站，T 字構型，三艙段；長期駐有 3–6 名航天員。',
     noradId: 48274,
+    standardMag: 0.4,
     tle1: '1 48274U 21035A   26164.84158950  .00024252  00000+0  28689-3 0  9995',
     tle2: '2 48274  41.4695 342.3609 0007804  49.8258 310.3263 15.60672813292648',
   },
@@ -55,6 +59,7 @@ export const SATELLITES: SatelliteEntry[] = [
     category: 'observatory',
     description: '1990 年發射、~540 km 軌道；在大氣層上方提供無擾動可見光 / 紫外線觀測，已開啟現代天文學新章。',
     noradId: 20580,
+    standardMag: 1.5,
     tle1: '1 20580U 90037B   26164.23141094  .00006133  00000+0  19317-3 0  9993',
     tle2: '2 20580  28.4712 107.6084 0001932 101.0971 258.9842 15.30704754787962',
   },

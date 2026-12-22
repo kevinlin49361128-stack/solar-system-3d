@@ -59,6 +59,11 @@ export function eclipticDateToJ2000(v: Vector3, jd: number): Vector3 {
   return equatorialToEclipticJ2000(equatorialDateToJ2000(eqDate, jd));
 }
 
+/** SGP4's TEME output is equator-of-date; the scene is J2000 ecliptic. */
+export function temeToEclipticJ2000(p: { x: number; y: number; z: number }, jd: number): Vector3 {
+  return equatorialToEclipticJ2000(equatorialDateToJ2000(new Vector3(p.x, p.y, p.z), jd));
+}
+
 /**
  * Accumulated precession in right ascension, radians. Subtract it from
  * GMST to get Earth's spin angle measured from the fixed J2000 x-axis.

@@ -396,7 +396,7 @@ new NBodyDiagnostics(solarSystem);
 setupNightVision();
 
 // "今晚看什麼" — ranked observable list. Open from the Observe tab button.
-const tonightPlan = new TonightPlanPanel(cameraCtl, infoPanel);
+const tonightPlan = new TonightPlanPanel(cameraCtl, infoPanel, clock, solarSystem);
 document.getElementById('tonight-plan-open')?.addEventListener('click', () => {
   if (tonightPlan.isOpen()) tonightPlan.hide();
   else { observationLogPanel.hide(); tonightPlan.show(); }

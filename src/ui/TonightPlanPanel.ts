@@ -4,7 +4,15 @@ import { computeTonightPlan, type TonightEntry } from '../physics/tonightPlan';
 import { MESSIER } from '../data/messier';
 import { NAMED_STARS } from '../data/stars';
 import { isObserved, getEntry as getObsEntry } from '../data/observationLog';
-import { t, langPick } from '../i18n';
+import { t, langPick, getLang } from '../i18n';
+import type { SimulationClock } from '../time/SimulationClock';
+import type { SolarSystem } from '../scene/SolarSystem';
+import type { SatelliteEntry } from '../data/satellites';
+import type { VisiblePass } from '../physics/satellitePasses';
+import { formatClock, deviceTimeZoneLabel } from './readoutFormat';
+
+const PASS_DAYS = 3;
+const MAX_PASSES_SHOWN = 8;
 
 /**
  * "今晚看什麼" — ranked observable list, generated from the current observer
@@ -29,10 +37,14 @@ import { t, langPick } from '../i18n';
 export class TonightPlanPanel {
   private el: HTMLElement;
   private listEl: HTMLElement;
+  /** Guards against a slow TLE fetch painting over a newer rebuild. */
+  private passRun = 0;
 
   constructor(
     private cameraCtl: CameraController,
     private infoPanel: InfoPanel,
+    private clock: SimulationClock,
+    private solarSystem: SolarSystem,
   ) {
     this.el = document.getElementById('tonight-plan-panel')!;
     this.listEl = document.getElementById('tonight-plan-list')!;
@@ -107,8 +119,73 @@ export class TonightPlanPanel {
         html += this.renderSection(t('tonight.section.stars'), '⭐', plan.stars);
       }
     }
-    this.listEl.innerHTML = html;
+    this.listEl.innerHTML = `<div class="tn-section" data-role="passes"></div>` + html;
     this.wireClicks();
+    void this.renderPasses(this.listEl.querySelector<HTMLElement>('[data-role="passes"]')!);
+  }
+
+  /** Async because it waits for the live TLEs; the rest of the plan doesn't. */
+  private async renderPasses(host: HTMLElement): Promise<void> {
+    const run = ++this.passRun;
+    const title = `<div class="tn-section-title">🛰️ ${t('tonight.section.passes')}</div>`;
+    const note = (msg: string) => `${title}<div class="tn-row2" style="padding:2px 8px;">${msg}</div>`;
+    host.innerHTML = note(t('passes.loading'));
+
+    const [{ predictVisiblePasses, tleAgeDays, MAX_TLE_AGE_DAYS }] = await Promise.all([
+      import('../physics/satellitePasses'),
+      this.solarSystem.ensureSatellites(),
+    ]);
+    const layer = this.solarSystem.getSatelliteLayer();
+    await layer?.tleReady;
+    if (run !== this.passRun || !layer) return;
+
+    const jd = this.clock.getJd();
+    const { lat, lon } = this.cameraCtl.getObserverLocation();
+    const candidates = layer.getSatrecs().filter((s) => s.entry.standardMag != null);
+    const fresh = candidates.filter((s) => tleAgeDays(s.rec, jd) <= MAX_TLE_AGE_DAYS);
+    if (fresh.length === 0) {
+      host.innerHTML = note(t('passes.stale').replace('{days}', String(MAX_TLE_AGE_DAYS)));
+      return;
+    }
+    const passes = fresh
+      .flatMap(({ entry, rec }) => predictVisiblePasses(rec, {
+        latDeg: lat, lonDeg: lon, startJd: jd, days: PASS_DAYS, standardMag: entry.standardMag,
+      }).map((pass) => ({ entry, pass })))
+      .sort((a, b) => a.pass.start.jd - b.pass.start.jd)
+      .slice(0, MAX_PASSES_SHOWN);
+    if (passes.length === 0) {
+      host.innerHTML = note(t('passes.none'));
+      return;
+    }
+    host.innerHTML = title + passes.map(({ entry, pass }) => this.renderPass(entry, pass)).join('')
+      + `<div class="tn-row2" style="padding:2px 8px;">${t('passes.tz').replace('{tz}', deviceTimeZoneLabel())}</div>`;
+    host.querySelectorAll<HTMLElement>('.tn-entry').forEach((row, i) => {
+      row.addEventListener('click', () => {
+        const { peak } = passes[i].pass;
+        this.clock.setDate(new Date((peak.jd - 2440587.5) * 86400000));
+        this.cameraCtl.setObserverFollow(null);
+        this.cameraCtl.setObserverLook(peak.azDeg, peak.altDeg);
+      });
+    });
+  }
+
+  private renderPass(entry: SatelliteEntry, p: VisiblePass): string {
+    const name = getLang() === 'zh-Hant' ? entry.name : entry.nameEn;
+    const mag = p.magnitude == null ? '' : `m≈${p.magnitude > 0 ? '+' : ''}${p.magnitude.toFixed(0)}`;
+    const minutes = Math.max(1, Math.round((p.end.jd - p.start.jd) * 1440));
+    const details = [
+      `${compassFor(p.start.azDeg)} → ${compassFor(p.peak.azDeg)} → ${compassFor(p.end.azDeg)}`,
+      t('passes.minutes').replace('{n}', String(minutes)),
+      ...(p.endsInShadow ? [t('passes.shadow')] : []),
+    ].join(' · ');
+    return `<div class="tn-entry">` +
+      `<div class="tn-row1">` +
+        `<span class="tn-altaz">${formatClock(p.start.jd)}</span>` +
+        `<span class="tn-name">${escape(name)}</span>` +
+        `<span class="tn-altaz">${t('passes.maxAlt').replace('{alt}', p.peak.altDeg.toFixed(0))}</span>` +
+      `</div>` +
+      `<div class="tn-row2"><span class="tn-mag">${mag}</span><span class="tn-reason">${details}</span></div>` +
+    `</div>`;
   }
 
   private renderSection(title: string, emoji: string, entries: TonightEntry[]): string {

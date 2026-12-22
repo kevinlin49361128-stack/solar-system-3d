@@ -8,13 +8,12 @@ import {
   Vector3,
 } from 'three';
 import { twoline2satrec, propagate, gstime, type SatRec } from 'satellite.js';
-import { AU_KM, DEG2RAD } from '../physics/constants';
+import { AU_KM } from '../physics/constants';
+import { temeToEclipticJ2000 } from '../physics/precession';
 import { SATELLITES, type SatelliteEntry } from '../data/satellites';
 import { toast } from '../ui/toast';
 import { t } from '../i18n';
 import type { ScaleController } from '../controls/ScaleController';
-
-const EARTH_TILT_RAD = 23.4393 * DEG2RAD;
 
 /**
  * Render famous Earth-orbiting satellites as small bright dots positioned
@@ -23,8 +22,7 @@ const EARTH_TILT_RAD = 23.4393 * DEG2RAD;
  * the same exaggeration as moon distances and add a constant minimum offset
  * so they're always discernible from the planet body.
  *
- * Position pipeline: TLE → SGP4 → ECI position (km) → ecliptic frame (rotate
- * around X by -obliquity) → AU → satellite-distance scaling → eclipticToScene.
+ * Position pipeline: TLE → SGP4 → TEME position (km) → J2000 ecliptic → AU → satellite-distance scaling → eclipticToScene.
  *
  * Children are added to Earth's group, so the satellites inherit Earth's
  * world transform (which is already correctly positioned heliocentrically or
@@ -38,6 +36,8 @@ export class SatelliteLayer {
   private alphas: Float32Array;
   private mat: ShaderMaterial;
   private earthShadowFilter = false;
+  /** Settles once the live TLE fetch is done, whether or not it succeeded. */
+  tleReady: Promise<void> = Promise.resolve();
 
   constructor() {
     this.object = new Group();
@@ -71,7 +71,7 @@ export class SatelliteLayer {
     geom.setAttribute('color', new Float32BufferAttribute(colors, 3));
 
     this.mat = new ShaderMaterial({
-      uniforms: { uOpacity: { value: 1.0 }, uPointSize: { value: 4.5 } },
+      uniforms: { uOpacity: { value: 1.0 }, uPointSize: { value: 4.5 * Math.min(window.devicePixelRatio, 2) } },
       vertexColors: true,
       transparent: true,
       depthWrite: false,
@@ -175,18 +175,7 @@ export class SatelliteLayer {
         this.positions[i * 3 + 2] = 0;
         continue;
       }
-      // SGP4 returns ECI (TEME, not exactly J2000) in km. For our visual
-      // accuracy needs, treat as J2000-ish equatorial.
-      const xEqKm = pos.x;
-      const yEqKm = pos.y;
-      const zEqKm = pos.z;
-
-      // Equatorial → ecliptic: rotate around X by -obliquity.
-      const cE = Math.cos(EARTH_TILT_RAD);
-      const sE = Math.sin(EARTH_TILT_RAD);
-      const xEclKm =  xEqKm;
-      const yEclKm =  yEqKm * cE + zEqKm * sE;
-      const zEclKm = -yEqKm * sE + zEqKm * cE;
+      const { x: xEclKm, y: yEclKm, z: zEclKm } = temeToEclipticJ2000(pos, jd);
 
       // km → AU; then apply moon-style scaling so satellites are visible
       // (otherwise LEO sat ≈ 4e-5 AU sub-pixel above Earth).
@@ -232,6 +221,11 @@ export class SatelliteLayer {
     this.object.visible = visible;
   }
 
+  /** Live element sets, for pass prediction. Await `tleReady` first. */
+  getSatrecs(): ReadonlyArray<{ entry: SatelliteEntry; rec: SatRec }> {
+    return this.satrecs;
+  }
+
   getSatellites(): readonly SatelliteEntry[] {
     return SATELLITES;
   }
@@ -249,11 +243,7 @@ export class SatelliteLayer {
       ? result.position
       : null;
     if (!pos || typeof pos !== 'object') return null;
-    const cE = Math.cos(EARTH_TILT_RAD);
-    const sE = Math.sin(EARTH_TILT_RAD);
-    const xEcl =  pos.x;
-    const yEcl =  pos.y * cE + pos.z * sE;
-    const zEcl = -pos.y * sE + pos.z * cE;
+    const { x: xEcl, y: yEcl, z: zEcl } = temeToEclipticJ2000(pos, jd);
     return new Vector3(
       xEcl / AU_KM + earthHelioAU.x,
       yEcl / AU_KM + earthHelioAU.y,

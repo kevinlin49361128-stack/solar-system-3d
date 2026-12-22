@@ -301,7 +301,7 @@ export class SolarSystem {
       // Upgrade the bundled snapshot TLEs to live CelesTrak elements in the
       // background. The layer already renders from snapshots, so this is
       // fire-and-forget — never block the load on it.
-      void this.satellites.refreshFromCelesTrak();
+      this.satellites.tleReady = this.satellites.refreshFromCelesTrak();
     })();
     return this.satellitesPromise;
   }
