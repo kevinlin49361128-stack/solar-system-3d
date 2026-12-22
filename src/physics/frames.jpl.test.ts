@@ -46,8 +46,8 @@ describe('observer frame vs JPL Horizons', () => {
         : id === 'moon' ? MOON.propagator!.stateAt(jd).position.clone().add(earth) : at(id, jd).clone();
       const a = dirToAltAz(pos.sub(earth).sub(f.position), f.zenith, f.east, f.north);
       expect(separationDeg([a.azRad / D, a.altRad / D], want))
-        // Saturn's approximate elements are only good to ~0.1° on their own.
-        .toBeLessThan(id === 'saturn' ? 0.1 : 0.05);
+        // What remains for Jupiter and Saturn is mostly light time and aberration.
+        .toBeLessThan(id === 'jupiter' || id === 'saturn' ? 0.02 : 0.05);
     });
   }
 });

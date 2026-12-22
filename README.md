@@ -1,6 +1,6 @@
 # Solar System 3D — fly out of our system, land in TRAPPIST-1, real Kepler all the way
 
-**Click any of 12 exoplanet hosts in a 3D galaxy, land in real Kepler.** 太陽系模擬 / Solar System 3D 是一個瀏覽器內運行的可解釋天文模擬器：太陽系全景 + 地表觀星 + **銀河系飛越**三視角，用 Three.js + TypeScript + Vite 建置，每個位置背後都是 NASA JPL J2000 根數 + Newton-Raphson Kepler solver + 可選 Yoshida 4 階 N-body。
+**Click any of 12 exoplanet hosts in a 3D galaxy, land in real Kepler.** 太陽系模擬 / Solar System 3D 是一個瀏覽器內運行的可解釋天文模擬器：太陽系全景 + 地表觀星 + **銀河系飛越**三視角，用 Three.js + TypeScript + Vite 建置，位置來自 NASA JPL J2000 根數 + Newton-Raphson Kepler solver、木星土星的 VSOP87 + 可選 Yoshida 4 階 N-body。
 
 > **Live demo**: <https://solar-system-3d-kappa.vercel.app/>
 > **🇹🇼 中文 · 🇺🇸 English · 🇯🇵 日本語**
@@ -32,7 +32,7 @@
 ## Feature highlights
 
 - **銀河系飛越**：按 `G`，鏡頭從 AU 尺度推到 50 ly 鄰域（HYG 15k 真實 3D 位置）再推到 ~38k 點精靈組成的 4 條螺旋臂銀河盤面。沿途 12 顆已命名的系外行星宿主星浮現為可點擊光暈——TRAPPIST-1、Proxima Centauri、Kepler-90、Kepler-186、TOI-700、HD 209458 等。點 TRAPPIST-1，場景無縫切換成 7 顆地球大小行星繞 M8 矮星，用**完全相同的 Kepler solver** 跑 NASA Exoplanet Archive 的真實週期。`↩` 回銀河，`H` 回家。
-- **真實 Kepler 不是裝飾**：8 大行星 + 太陽 + 月球 + 主要衛星 + Halley + Trojans 全部用 NASA JPL J2000 根數，每幀用 Newton-Raphson 解 `E - e·sinE = M`（含高 e 阻尼修正，防 Halley 級噴飛）。近日點真的會更快——不是手調的常數。
+- **真實 Kepler 不是裝飾**：行星 + 主要衛星 + Halley + Trojans 用 NASA JPL 軌道根數，每幀用 Newton-Raphson 解 `E - e·sinE = M`（含高 e 阻尼修正，防 Halley 級噴飛）。近日點真的會更快——不是手調的常數。木星與土星互相拉扯太強，改用 VSOP87 理論，從地球看的誤差在 7″ 內（對 JPL Horizons 實測）；月球用 Meeus / ELP-2000。
 - **一鍵切換 N-body**：解析 Kepler 兩體傳播器 ↔ Velocity Verlet / Yoshida 4 階 symplectic 整合器。看數百年累積的攝動。symplectic 保 phase-space volume，比 RK4 在 Mercury 上撐得久。
 - **Lagrange L1–L5 即時計算**：日-地、日-木、地-月每幀從目前兩體位置重算。打開後 follow 木星，可以實際看到 Achilles / Hektor / Patroclus / Eurybates 在 L4 / L5 群點。
 - **點任何天體 → Physics under the hood**：propagator、J2000 根數 (a, e, i, Ω, ω)、目前 JD 狀態向量、JPL 資料來源連結，全部攤開。
@@ -130,6 +130,7 @@ UI / 整合測試還沒做（成本較高，物理回歸測試已經是 high-bug
 | 用途 | 來源 | 授權 |
 |------|------|------|
 | 行星根數 | [NASA JPL Approximate Positions](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | Public domain |
+| 木星、土星位置 | [VSOP87A](https://ftp.imcce.fr/pub/ephem/planets/vsop87/)（Bretagnon & Francou 1988，IMCCE） | IMCCE 公開發布的科學資料 |
 | 系外行星 | NASA Exoplanet Archive | Public domain |
 | 太空船軌跡 | JPL Horizons | Public domain |
 | 名星 | Hipparcos / SIMBAD | Public domain |

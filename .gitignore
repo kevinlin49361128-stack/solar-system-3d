@@ -44,6 +44,7 @@ coverage/
 
 # Downloaded source catalogues (regenerable via `npm run hyg:fetch`)
 /tmp_hyg/
+/tmp_vsop/
 
 # Vercel
 .vercel/

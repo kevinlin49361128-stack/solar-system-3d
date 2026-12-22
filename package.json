@@ -22,6 +22,8 @@
     "hyg:fetch": "mkdir -p tmp_hyg && curl -L -o tmp_hyg/hyg.csv https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv",
     "hyg:build": "node scripts/build-hyg-3d.mjs",
     "hyg:build:deep": "node scripts/build-hyg-3d.mjs --mag 9 --out public/stars-hyg-3d-deep.json",
+    "vsop:fetch": "mkdir -p tmp_vsop && curl -fL --remote-name-all --output-dir tmp_vsop https://ftp.imcce.fr/pub/ephem/planets/vsop87/VSOP87A.{jup,sat}",
+    "vsop:build": "node scripts/build-vsop87.mjs",
     "textures:webp": "node scripts/textures-to-webp.mjs"
   },
   "dependencies": {

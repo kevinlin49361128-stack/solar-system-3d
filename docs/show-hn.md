@@ -56,10 +56,11 @@ animation.
 >
 > The rest:
 >
-> - All 9 of *our* bodies + major moons + Halley + Trojans use J2000
+> - Our planets + major moons + Halley + Trojans use J2000
 >   Keplerian elements straight from NASA JPL, with Kepler's equation
 >   solved by Newton–Raphson each frame (so perihelion really is
->   faster — not a hand-tuned constant).
+>   faster — not a hand-tuned constant). Jupiter and Saturn, which
+>   pull on each other too hard for that, use VSOP87.
 > - One-click switch from the analytic Kepler propagator to a Velocity
 >   Verlet / Yoshida 4th-order symplectic N-body integrator, so you
 >   can watch perturbations build up over centuries.
@@ -118,7 +119,7 @@ Don't double-submit; HN penalises rapid resubmissions.
 |---|---|
 | "How accurate are the exoplanet orbits?" | Orbital periods, semi-major axes, and eccentricities are direct NASA Exoplanet Archive values. Inclination defaults to 89° for transit-detected planets (the discovery method requires near-edge-on geometry); ω/Ω default to 0 where unconstrained. |
 | "Why Yoshida4 over RK4?" | Symplectic — preserves energy / phase-space volume over long integrations. RK4 drifts visibly after a few centuries on Mercury. |
-| "How accurate is the JPL Approximate Positions data?" | Quoted as < 600 km position error over 1800–2050. Citation in the README. |
+| "How accurate is the JPL Approximate Positions data?" | Measured against JPL Horizons over 1800–2050, as seen from Earth: worst case 0.053° (Mars). Jupiter and Saturn use VSOP87 instead and stay within 7″. |
 | "Are the Lagrange points instantaneous or averaged?" | Recomputed every frame from the current two-body separation, so the L4/L5 markers actually orbit with the secondary. |
 | "How does the HYG cloud handle scale?" | 15 167 stars under mag 7 within 10 kly, positioned in light-years (1 scene unit = 1 ly at neighbourhood tier). The solar-system Group hides at this tier so AU-scale meshes don't fight the ly-scale star positions. |
 | "Where did you get the textures?" | Solar System Scope (planets) and ESO/Brunier "GigaGalaxy Zoom" (Milky Way), both CC BY 4.0; attributed in `LICENSE-CONTENT.md` and the README. |

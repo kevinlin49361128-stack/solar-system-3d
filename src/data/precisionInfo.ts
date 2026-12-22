@@ -37,10 +37,10 @@ export const PRECISION_INFO: PrecisionEntry[] = [
   {
     id: 'planet-position',
     label: { 'zh-Hant': '行星位置（八大行星）', 'en': 'Planet position (8 majors)', 'ja': '惑星位置（八大惑星）' },
-    source: { 'zh-Hant': 'Standish 2007 J2000 Kepler 根數 + 線性 dM/dt', 'en': 'Standish 2007 J2000 Kepler elements with linear dM/dt', 'ja': 'Standish 2007 J2000 Keplerian要素 + 線形 dM/dt' },
-    accuracy: { 'zh-Hant': '水星到火星、天王星、海王星約 0.01°；木星最多約 0.11°、土星最多約 0.17°（JPL 公布值）', 'en': '~0.01° for Mercury–Mars, Uranus and Neptune; up to ~0.11° for Jupiter and ~0.17° for Saturn (JPL figures)', 'ja': '水星〜火星・天王星・海王星は約 0.01°、木星は最大約 0.11°、土星は最大約 0.17°（JPL 公表値）' },
-    validRange: { 'zh-Hant': '1800–2050', 'en': '1800–2050', 'ja': '1800–2050' },
-    notIncluded: { 'zh-Hant': '行星間相互攝動（除非切到 N-body 模式）、相對論修正（除水星進動可選）', 'en': 'Planet–planet perturbations (unless N-body enabled); relativistic corrections (except optional Mercury precession)', 'ja': '惑星間相互摂動（N-bodyモード以外）、一般相対論補正（水星近日点歳差を除き任意）' },
+    source: { 'zh-Hant': '木星、土星用 VSOP87（截斷至約 540 項）；其餘用 JPL 近似根數 + 線性變率', 'en': 'VSOP87 for Jupiter and Saturn (truncated to ~540 terms); JPL approximate elements with linear rates for the rest', 'ja': '木星・土星は VSOP87（約540項に短縮）、その他は JPL 近似軌道要素 + 線形変化率' },
+    accuracy: { 'zh-Hant': '從地球看的最大誤差：木星 7″、土星 5″；水星 0.013°、金星 0.025°、火星 0.053°、天王星 0.035°、海王星 0.017°（1800–2050 對 JPL Horizons 實測）', 'en': 'Largest error as seen from Earth: Jupiter 7″, Saturn 5″; Mercury 0.013°, Venus 0.025°, Mars 0.053°, Uranus 0.035°, Neptune 0.017° (measured against JPL Horizons, 1800–2050)', 'ja': '地球から見た最大誤差：木星 7″、土星 5″、水星 0.013°、金星 0.025°、火星 0.053°、天王星 0.035°、海王星 0.017°（1800〜2050年、JPL Horizons と比較した実測）' },
+    validRange: { 'zh-Hant': '1800–2050（木星、土星 1600–2400）', 'en': '1800–2050 (Jupiter and Saturn 1600–2400)', 'ja': '1800–2050（木星・土星は 1600–2400）' },
+    notIncluded: { 'zh-Hant': '光行時與光行差（約 0.01° 等級）；木星、土星以外的行星間攝動（除非切到 N-body 模式）', 'en': 'Light-travel time and aberration (of order 0.01°); planet–planet perturbations except for Jupiter and Saturn (unless N-body is enabled)', 'ja': '光行時間と光行差（0.01°程度）。木星・土星以外の惑星間摂動（N-bodyモード以外）' },
   },
   {
     id: 'moon-position',

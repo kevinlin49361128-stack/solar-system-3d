@@ -65,10 +65,15 @@ import { HygCloud } from './HygCloud';
 import { ExoplanetHosts } from './ExoplanetHosts';
 import { ExoplanetSystemView } from './ExoplanetSystemView';
 
+/** Perturbations move the fitted ellipse far less than its own drawing error in this time. */
+const ORBIT_REFIT_DAYS = 30;
+
 interface BodyEntry {
   descriptor: BodyDescriptor;
   mesh: BodyMesh;
   orbit: OrbitLine | null;
+  /** When the orbit line was last fitted to the body's true path. */
+  orbitFitJd?: number;
   /** Where this body's group lives in the scene graph (sun root or parent body's group). */
   parentGroup: Group;
 }
@@ -483,6 +488,11 @@ export class SolarSystem {
       if (!desc.propagator) continue;
 
       const sv = desc.propagator.stateAt(jd);
+      if (entry.orbit && desc.propagator.osculatingElementsAt
+        && !(Math.abs(jd - (entry.orbitFitJd ?? NaN)) < ORBIT_REFIT_DAYS)) {
+        entry.orbit.setElements(desc.propagator.osculatingElementsAt(jd), this.scaler);
+        entry.orbitFitJd = jd;
+      }
       const isMoon = desc.category === 'moon';
 
       // Geocentric transformation: subtract Earth's heliocentric position from

@@ -9,6 +9,16 @@ versions roughly follow [SemVer](https://semver.org/) once we hit 1.0.
 ### Added
 - A button to clear drawn sky paths after the info panel is closed.
 
+### Changed
+- **Jupiter and Saturn now use VSOP87** instead of approximate elements. Their
+  largest error as seen from Earth drops from 0.17° to 7″ (Jupiter) and from
+  0.23° to 5″ (Saturn), measured against JPL Horizons for 1800–2050. Their
+  orbit lines follow the true path, so they still pass through the planet.
+
+### Fixed
+- The accuracy table claimed ~0.01° for the other planets. It now gives
+  measured figures, up to 0.053° for Mars.
+
 ## [0.10.0] – 2026-12-22
 
 Observer's release: new tools for planning a night outside, and a physics

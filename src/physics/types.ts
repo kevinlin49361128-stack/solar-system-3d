@@ -16,6 +16,13 @@ export interface OrbitPropagator {
   readonly elements?: StaticOrbitalElements;
 
   /**
+   * Optional: the ellipse touching the true path at `jd`. Perturbed planets
+   * stray millions of km from their mean ellipse, so the orbit line would
+   * visibly miss the planet when zoomed in.
+   */
+  osculatingElementsAt?(jd: number): StaticOrbitalElements;
+
+  /**
    * Optional metadata used by the InfoPanel to make the underlying physics
    * transparent to the user — what kind of propagator is being used and
    * where the orbital data originally came from.
@@ -31,6 +38,7 @@ export type PropagatorKind =
   | 'sampled'            // table of (jd, state) samples interpolated
   | 'horizons'           // queried from JPL Horizons
   | 'nbody'              // member of an N-body simulation
+  | 'vsop87'             // planetary series (Bretagnon & Francou 1988)
   | 'lunar-elp';         // lunar series (ELP / Meeus)
 
 export interface PropagatorSource {

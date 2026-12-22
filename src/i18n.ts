@@ -461,6 +461,7 @@ const TRANSLATIONS: Record<string, Record<Lang, string>> = {
   'physics.kind.sampled':          { 'zh-Hant': '取樣軌跡 + 線性內插', 'en': 'Sampled trajectory + linear interpolation', 'ja': 'サンプル軌跡 + 線形補間' },
   'physics.kind.horizons':         { 'zh-Hant': 'JPL Horizons + Hermite 內插', 'en': 'JPL Horizons + Hermite interpolation', 'ja': 'JPL Horizons + エルミート補間' },
   'physics.kind.nbody':            { 'zh-Hant': 'N-body 數值積分 (Yoshida4)', 'en': 'N-body integration (Yoshida 4th-order symplectic)', 'ja': 'N体数値積分 (Yoshida 4次)' },
+  'physics.kind.vsop87':           { 'zh-Hant': 'VSOP87 行星理論（含行星互相攝動）', 'en': 'VSOP87 planetary theory (includes mutual perturbations)', 'ja': 'VSOP87 惑星理論（惑星間の摂動を含む）' },
   'physics.kind.lunar-elp':        { 'zh-Hant': 'Meeus / ELP-2000 月球理論', 'en': 'Meeus / ELP-2000 lunar theory', 'ja': 'Meeus / ELP-2000 月理論' },
 
   // InfoPanel — body data rows

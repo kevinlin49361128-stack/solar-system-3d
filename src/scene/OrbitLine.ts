@@ -11,13 +11,13 @@ import type { ScaleController } from '../controls/ScaleController';
 import { eclipticToSceneInPlace } from '../physics/frame';
 
 /**
- * Renders a static elliptical orbit from Keplerian elements. The line lives
+ * Renders an elliptical orbit from Keplerian elements. The line lives
  * in the parent body's local frame; for moons, that's the parent planet's
  * group; for planets, the heliocentric ecliptic frame parented to the sun.
  */
 export class OrbitLine {
   readonly line: Line;
-  private readonly elements: StaticOrbitalElements;
+  private elements: StaticOrbitalElements;
   private readonly segments: number;
   private readonly isMoon: boolean;
 
@@ -37,6 +37,11 @@ export class OrbitLine {
 
     this.line = new Line(geom, mat);
     this.line.frustumCulled = false;
+  }
+
+  setElements(elements: StaticOrbitalElements, scaler: ScaleController): void {
+    this.elements = elements;
+    this.rebuild(scaler);
   }
 
   rebuild(scaler: ScaleController): void {

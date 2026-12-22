@@ -1,9 +1,14 @@
 import { KeplerPropagator } from '../physics/keplerPropagator';
+import { Vsop87Propagator } from '../physics/vsop87';
+import { VSOP87_JUPITER, VSOP87_SATURN } from './vsop87Giants';
 import type { BodyDescriptor, PropagatorSource } from '../physics/types';
 import { DETAILS } from './body-details';
 
 /**
  * Sun + 8 planets.
+ *
+ * Jupiter and Saturn positions come from VSOP87; their elements below only
+ * describe the mean orbit.
  *
  * Orbital elements (J2000) and rates per Julian century are taken from
  * NASA JPL "Approximate Positions of the Planets":
@@ -15,9 +20,17 @@ import { DETAILS } from './body-details';
 const JPL_APPROX_POS: PropagatorSource = {
   label: 'NASA JPL Approximate Positions of the Planets',
   url: 'https://ssd.jpl.nasa.gov/planets/approx_pos.html',
-  note: 'J2000 elements + linear rates (1800–2050, error < 600 km)',
+  note: 'J2000 elements + linear rates (1800–2050, heliocentric error up to ~2′)',
   validJdMin: 2378497.5,  // 1800-01-01
   validJdMax: 2469807.5,  // 2050-01-01
+};
+
+const VSOP87: PropagatorSource = {
+  label: 'VSOP87A (Bretagnon & Francou 1988), truncated',
+  url: 'https://ftp.imcce.fr/pub/ephem/planets/vsop87/',
+  note: 'within 5″ of JPL Horizons, heliocentric (measured 1600–2400)',
+  validJdMin: 2305447.5,  // 1600-01-01
+  validJdMax: 2597641.5,  // 2400-01-01
 };
 
 export const SUN: BodyDescriptor = {
@@ -169,7 +182,7 @@ export const JUPITER: BodyDescriptor = {
     // to real-world dates.
     poleRaJ2000Deg: 268.057, poleDecJ2000Deg: 64.495,
   },
-  propagator: new KeplerPropagator({
+  propagator: new Vsop87Propagator(VSOP87_JUPITER, {
     a: 5.20288700, aDot: -0.00011607,
     e: 0.04838624, eDot: -0.00013253,
     iDeg: 1.30439695, iDotDeg: -0.00183714,
@@ -177,7 +190,7 @@ export const JUPITER: BodyDescriptor = {
     varpiDeg: 14.72847983, varpiDotDeg: 0.21252668,
     OmegaDeg: 100.47390909, OmegaDotDeg: 0.20469106,
     periodDays: 4332.589,
-  }, JPL_APPROX_POS),
+  }, 1 / 1047.3486, VSOP87),
   appearance: {
     color: 0xd5b48a,
     textureUrl: '/textures/jupiter.webp',
@@ -200,7 +213,7 @@ export const SATURN: BodyDescriptor = {
     // cycle (real edge-on crossings: Mar 2025, Aug 2009, May 1995, …).
     poleRaJ2000Deg: 40.589, poleDecJ2000Deg: 83.537,
   },
-  propagator: new KeplerPropagator({
+  propagator: new Vsop87Propagator(VSOP87_SATURN, {
     a: 9.53667594, aDot: -0.00125060,
     e: 0.05386179, eDot: -0.00050991,
     iDeg: 2.48599187, iDotDeg: 0.00193609,
@@ -208,7 +221,7 @@ export const SATURN: BodyDescriptor = {
     varpiDeg: 92.59887831, varpiDotDeg: -0.41897216,
     OmegaDeg: 113.66242448, OmegaDotDeg: -0.28867794,
     periodDays: 10759.22,
-  }, JPL_APPROX_POS),
+  }, 1 / 3497.898, VSOP87),
   appearance: {
     color: 0xe6c87a,
     textureUrl: '/textures/saturn.webp',
