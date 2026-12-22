@@ -644,6 +644,7 @@ const TRANSLATIONS: Record<string, Record<Lang, string>> = {
   'retro.period':                    { 'zh-Hant': '逆行：{from} 至 {to}（軌跡中橘色是逆行，白點是每月 1 日）', 'en': 'Retrograde: {from} to {to} (orange on the path; white dots mark the 1st of each month)', 'ja': '逆行：{from} 〜 {to}（軌跡の橙色が逆行、白い点は毎月1日）' },
   'retro.draw':                      { 'zh-Hant': '在星空上畫出軌跡', 'en': 'Draw the path on the sky', 'ja': '星空に軌跡を描く' },
   'retro.hide':                      { 'zh-Hant': '清除軌跡', 'en': 'Clear the path', 'ja': '軌跡を消す' },
+  'retro.below':                     { 'zh-Hant': '軌跡目前在地平線下，把時間往後調就看得到', 'en': 'The path is below the horizon now. Move the time forward to see it.', 'ja': '軌跡は現在地平線下です。時刻を進めると見えます。' },
   'retro.start':                     { 'zh-Hant': '開始逆行', 'en': 'Turns retrograde', 'ja': '逆行開始' },
   'retro.end':                       { 'zh-Hant': '恢復順行', 'en': 'Turns prograde', 'ja': '順行に戻る' },
   'curve.title':                     { 'zh-Hant': '今晚高度變化', 'en': 'Altitude tonight', 'ja': '今夜の高度変化' },

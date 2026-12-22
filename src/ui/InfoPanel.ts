@@ -1681,9 +1681,10 @@ export class InfoPanel {
       text = this.planningEl.querySelector<HTMLElement>('[data-role="planning-text"]')!;
       this.retrogradeCard ??= new RetrogradeCard(this.solarSystem.retrograde, (ra, dec) => {
         const aa = cam.getStarAltAz(ra, dec);
-        if (!aa || aa.altDeg < 0) return;
+        if (!aa || aa.altDeg < 0) return false;
         cam.setObserverFollow(null);
         cam.setObserverLook(aa.azDeg, aa.altDeg);
+        return true;
       });
       text.after(this.altitudeCurve.el, this.retrogradeCard.el);
     }

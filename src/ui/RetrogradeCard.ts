@@ -26,7 +26,8 @@ export class RetrogradeCard {
 
   constructor(
     private layer: RetrogradeLayer,
-    private lookAt: (raHours: number, decDeg: number) => void,
+    /** Returns false when that direction is below the horizon. */
+    private lookAt: (raHours: number, decDeg: number) => boolean,
   ) {
     this.el.className = 'planning-window';
   }
@@ -57,20 +58,23 @@ export class RetrogradeCard {
     button.className = 'retro-btn';
     const label = () => { button.textContent = t(this.drawnFor === bodyId ? 'retro.hide' : 'retro.draw'); };
     label();
+    const note = document.createElement('div');
     button.addEventListener('click', () => {
       if (this.drawnFor === bodyId) {
         this.layer.clear();
         this.drawnFor = null;
+        note.textContent = '';
       } else {
-        this.draw(r, planetAt, earthAt);
+        const inView = this.draw(r, planetAt, earthAt);
+        note.textContent = inView ? '' : t('retro.below');
         this.drawnFor = bodyId;
       }
       label();
     });
-    this.el.replaceChildren(text, button);
+    this.el.replaceChildren(text, button, note);
   }
 
-  private draw(r: Retrograde, planetAt: PositionAt, earthAt: PositionAt): void {
+  private draw(r: Retrograde, planetAt: PositionAt, earthAt: PositionAt): boolean {
     const trace = retrogradeTrace(planetAt, earthAt, r);
     this.layer.show(trace, [
       { jd: r.startJd, text: `${t('retro.start')} ${day(r.startJd)}` },
@@ -78,6 +82,6 @@ export class RetrogradeCard {
     ], monthStarts(trace[0].jd, trace[trace.length - 1].jd));
     const mid = trace[Math.floor(trace.length / 2)].dir;
     const { raHours, decDeg } = eclipticDirToRaDec(mid.x, mid.y, mid.z);
-    this.lookAt(raHours, decDeg);
+    return this.lookAt(raHours, decDeg);
   }
 }
