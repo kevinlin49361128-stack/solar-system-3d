@@ -88,25 +88,6 @@ describe('raDecToEcliptic', () => {
     expect(v.z).toBeGreaterThan(0.9);
     expect(v.z).toBeLessThan(0.95);
   });
-
-  it('precession at 1 century shifts star position by ~1.4°', () => {
-    // 100 years past J2000 → cumulative precession effect
-    const JD_2100 = J2000_JD + 100 * 365.25;
-    const v0 = raDecToEcliptic(6.7525, -16.7161);                // Sirius J2000
-    const v1 = raDecToEcliptic(6.7525, -16.7161, JD_2100);       // Sirius mean of 2100
-    const cosAngle = v0.dot(v1);
-    const angleDeg = Math.acos(Math.max(-1, Math.min(1, cosAngle))) * 180 / Math.PI;
-    expect(angleDeg).toBeGreaterThan(1.0);
-    expect(angleDeg).toBeLessThan(1.6);
-  });
-
-  it('precession at J2000 itself is the identity', () => {
-    const v0 = raDecToEcliptic(14.2610, 19.1825);                   // Arcturus, no jd
-    const v1 = raDecToEcliptic(14.2610, 19.1825, J2000_JD);         // Arcturus, jd=J2000
-    expect(v0.x).toBeCloseTo(v1.x, 9);
-    expect(v0.y).toBeCloseTo(v1.y, 9);
-    expect(v0.z).toBeCloseTo(v1.z, 9);
-  });
 });
 
 describe('applyProperMotion', () => {

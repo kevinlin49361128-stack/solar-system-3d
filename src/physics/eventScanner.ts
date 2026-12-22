@@ -1,13 +1,17 @@
+import { findMoonPhases, bisect } from './syzygy';
+import { solarSpherical } from './solarPosition';
+import { tdtFromUtcJd } from './timeScales';
 import { Vector3 } from 'three';
 import type { BodyDescriptor } from './types';
 import { dateFromJd } from './constants';
 import { t, type LangText } from '../i18n';
 
 /**
- * 自動偵測天文事件（沖、合、極大距、新月、滿月、可能日/月食）。
+ * 自動偵測天文事件（沖、合、極大距、新月、滿月、日/月食）。
  *
  * 演算法：每天取樣相關角度／距離，找區域極值（local minima/maxima）。
- * 對於日食/月食，採用粗略幾何判據（無精確陰影錐）— 標記為「可能」。
+ * 朔望與日月食由 syzygy.ts 以黃經差求根、陰影錐判定，時刻準到分鐘；
+ * 行星事件仍是逐日取樣，只準到日。
  */
 
 export type EventKind =
@@ -18,8 +22,8 @@ export type EventKind =
   | 'elongation-west'    // 西大距
   | 'new-moon'           // 朔（新月）
   | 'full-moon'          // 望（滿月）
-  | 'solar-eclipse'      // 日食（可能）
-  | 'lunar-eclipse'      // 月食（可能）
+  | 'solar-eclipse'      // 日食
+  | 'lunar-eclipse'      // 月食
   | 'transit'            // 凌日（水星/金星）
   | 'occultation'        // 月掩星
   | 'equinox'            // 春分/秋分
@@ -62,6 +66,33 @@ function nameByLang(id: string, lang: 'zh-Hant' | 'en' | 'ja'): string {
   return BODY_NAMES[id]?.[lang] ?? id;
 }
 
+const ECLIPSE_DESC: Record<string, LangText> = {
+  'solar-total': makeDesc(
+    '日全食：月球本影掃過地表，帶內可見日冕。點開食帶圖看路徑。',
+    "Total solar eclipse: the Moon's umbra sweeps across Earth and the corona is visible inside the path. Open the map to see where.",
+    '皆既日食：月の本影が地表を通過し、帯の中ではコロナが見えます。食帯図で経路を確認できます。'),
+  'solar-annular': makeDesc(
+    '日環食：月球離地球較遠，遮不滿太陽，帶內可見火環。點開食帶圖看路徑。',
+    'Annular solar eclipse: the Moon is too far away to cover the Sun, leaving a ring of fire inside the path. Open the map to see where.',
+    '金環日食：月が遠く太陽を覆いきれないため、帯の中では光の環が見えます。食帯図で経路を確認できます。'),
+  'solar-partial': makeDesc(
+    '日偏食：只有半影碰到地球，全球都看不到全食或環食。',
+    'Partial solar eclipse: only the penumbra touches Earth, so nowhere sees totality or a ring.',
+    '部分日食：半影だけが地球に届くため、皆既や金環はどこからも見えません。'),
+  'lunar-total': makeDesc(
+    '月全食：月球完全進入地球本影，會轉為暗紅色。月亮在地平線上的地方都看得到。',
+    "Total lunar eclipse: the Moon passes fully into Earth's umbra and turns dark red. Visible wherever the Moon is up.",
+    '皆既月食：月が地球の本影に完全に入り、暗赤色になります。月が出ている場所ならどこでも見えます。'),
+  'lunar-partial': makeDesc(
+    '月偏食：月球部分進入地球本影，看起來缺了一角。',
+    "Partial lunar eclipse: part of the Moon enters Earth's umbra and appears bitten off.",
+    '部分月食：月の一部が地球の本影に入り、欠けて見えます。'),
+  'lunar-penumbral': makeDesc(
+    '半影月食：月球只經過地球半影，亮度微降，肉眼很難察覺。',
+    "Penumbral lunar eclipse: the Moon only crosses Earth's penumbra; the dimming is hard to notice by eye.",
+    '半影月食：月が地球の半影だけを通過し、わずかに暗くなりますが肉眼ではほぼ分かりません。'),
+};
+
 /** Build a LangText with per-language descriptions already substituted. */
 function makeDesc(zh: string, en: string, ja: string): LangText {
   return { 'zh-Hant': zh, en, ja };
@@ -100,17 +131,8 @@ function elongationDeg(planetHelio: Vector3, earthHelio: Vector3): number {
   return Math.acos(cos) * 180 / Math.PI;
 }
 
-/** For Moon (relative to Earth): phase angle (0 = new, 180 = full). */
-function moonPhaseDeg(moonGeo: Vector3, earthHelio: Vector3): number {
-  // Moon's heliocentric pos = earth + moon-geocentric
-  // Sun direction from Moon = -(earth + moonGeo); from Earth's view of Moon:
-  // angle Sun-Moon-Earth at the moon vertex.
-  // Simpler: phase = 180° - elongation (Moon-Sun ang at Earth)
-  const sunDir = earthHelio.clone().multiplyScalar(-1).normalize();
-  const moonDir = moonGeo.clone().normalize();
-  const cos = Math.max(-1, Math.min(1, sunDir.dot(moonDir)));
-  const elong = Math.acos(cos) * 180 / Math.PI;
-  return elong; // 0 = sun and moon coincide (new), 180 = opposite (full)
+function apparentSunLonDeg(jdUtc: number): number {
+  return solarSpherical(tdtFromUtcJd(jdUtc)).lambdaDeg;
 }
 
 /**
@@ -130,7 +152,7 @@ export function scanEvents(
   for (const pid of planetIds) {
     const isInner = pid === 'mercury' || pid === 'venus';
     let prev2 = 0, prev1 = 0;
-    let prev2Lon = 0, prev1Lon = 0; // for elongation east/west detection (signed)
+    let prev1Lon = 0; // for elongation east/west detection (signed)
 
     for (let jd = startJd; jd <= endJd; jd += 1) {
       const e = ctx.earthPos(jd);
@@ -250,97 +272,49 @@ export function scanEvents(
       }
       prev2 = prev1;
       prev1 = elong;
-      prev2Lon = prev1Lon;
       prev1Lon = signedElong;
-      void prev2Lon;
     }
   }
 
-  // ---- Moon phases ----
-  // Moon is in `bodies` as parentId='earth'; its propagator returns geo position.
+  // ---- Moon phases + eclipses ----
   const moon = ctx.bodies.get('moon');
   if (moon && moon.propagator) {
-    let prev2 = 0, prev1 = 0;
-    for (let jd = startJd; jd <= endJd; jd += 0.25) {
-      const e = ctx.earthPos(jd);
-      const moonGeo = moon.propagator.stateAt(jd).position;
-      const phase = moonPhaseDeg(moonGeo, e);
-
-      if (jd > startJd + 0.25) {
-        const v2 = prev1.toFixed(2);
-        if (prev1 < prev2 && prev1 < phase && prev1 < 5) {
-          events.push({
-            kind: 'new-moon',
-            bodyId: 'moon',
-            jd: jd - 0.25,
-            date: dateFromJd(jd - 0.25),
-            description: makeDesc(
-              `新月：月球與太陽的地心黃經幾乎相同（角距 ${v2}°），背陽面朝向地球，肉眼幾乎不可見。若黃緯也接近 0° 則可能發生日食。`,
-              `New moon: the moon's geocentric ecliptic longitude nearly matches the sun's (separation ${v2}°), so its unlit hemisphere faces Earth and it's effectively invisible. A solar eclipse can occur if the latitude is also near 0°.`,
-              `新月：月の地心黄経が太陽とほぼ一致（離角 ${v2}°）し、暗い面が地球を向くため肉眼ではほぼ見えません。黄緯も 0° に近ければ日食が起こり得ます。`,
-            ),
-            value: prev1, unit: '°',
-          });
-          if (prev1 < 1.5) {
-            events.push({
-              kind: 'solar-eclipse',
-              bodyId: 'moon',
-              jd: jd - 0.25,
-              date: dateFromJd(jd - 0.25),
-              description: makeDesc(
-                `可能日食：新月時月球地心黃緯接近 0°（月日角距 ${v2}°），月影錐可能掃過地球表面。實際食帶需精確軌道計算判定。`,
-                `Possible solar eclipse: at new moon the moon's geocentric ecliptic latitude is near 0° (sun-moon separation ${v2}°), so the lunar shadow cone may sweep across Earth. Confirm the actual path with precise orbit computation.`,
-                `日食の可能性：新月時の地心黄緯が 0° に近く（月日離角 ${v2}°）、月影錐が地球面を掃く可能性があります。実際の食帯は精密な軌道計算で判定が必要です。`,
-              ),
-              value: prev1, unit: '°',
-            });
-          }
-        }
-        if (prev1 > prev2 && prev1 > phase && prev1 > 175) {
-          events.push({
-            kind: 'full-moon',
-            bodyId: 'moon',
-            jd: jd - 0.25,
-            date: dateFromJd(jd - 0.25),
-            description: makeDesc(
-              `滿月：月球與太陽地心黃經相差約 180°（角距 ${v2}°），向陽面整面朝向地球。若黃緯也接近 0° 則可能發生月食。`,
-              `Full moon: the moon sits ~180° from the sun in geocentric ecliptic longitude (separation ${v2}°), so its lit hemisphere faces Earth fully. A lunar eclipse can occur if the latitude is also near 0°.`,
-              `満月：地心黄経で太陽とほぼ 180°（離角 ${v2}°）離れ、明るい面全体が地球を向きます。黄緯も 0° に近ければ月食が起こり得ます。`,
-            ),
-            value: prev1, unit: '°',
-          });
-          if (prev1 > 178.5) {
-            events.push({
-              kind: 'lunar-eclipse',
-              bodyId: 'moon',
-              jd: jd - 0.25,
-              date: dateFromJd(jd - 0.25),
-              description: makeDesc(
-                `可能月食：滿月時月球地心黃緯接近 0°（月日角距 ${v2}°），月球可能進入地球本影區，造成月偏食或月全食。`,
-                `Possible lunar eclipse: at full moon the moon's geocentric ecliptic latitude is near 0° (sun-moon separation ${v2}°), so it may enter Earth's umbral shadow producing a partial or total lunar eclipse.`,
-                `月食の可能性：満月時の地心黄緯が 0° に近く（月日離角 ${v2}°）、月が地球の本影に入って部分月食または皆既月食となる可能性があります。`,
-              ),
-              value: prev1, unit: '°',
-            });
-          }
-        }
-      }
-      prev2 = prev1;
-      prev1 = phase;
+    for (const p of findMoonPhases(startJd, endJd)) {
+      const lat = `${p.latitudeDeg >= 0 ? '+' : '−'}${Math.abs(p.latitudeDeg).toFixed(1)}`;
+      events.push({
+        kind: p.phase === 'new' ? 'new-moon' : 'full-moon',
+        bodyId: 'moon', jd: p.jd, date: dateFromJd(p.jd),
+        description: p.phase === 'new'
+          ? makeDesc(
+            `新月：月球與太陽的地心黃經相同，背陽面朝向地球，肉眼不可見。此時月球黃緯 ${lat}°，越接近 0° 越可能發生日食。`,
+            `New moon: Moon and Sun share the same geocentric ecliptic longitude, so the unlit side faces Earth. The Moon's latitude is ${lat}°; the closer to 0°, the likelier a solar eclipse.`,
+            `新月：月と太陽の地心黄経が一致し、暗い面が地球を向きます。月の黄緯は ${lat}°、0° に近いほど日食が起こりやすくなります。`,
+          )
+          : makeDesc(
+            `滿月：月球與太陽地心黃經相差 180°，向陽面整面朝向地球。此時月球黃緯 ${lat}°，越接近 0° 越可能發生月食。`,
+            `Full moon: the Moon is 180° from the Sun in ecliptic longitude, so its lit side faces Earth. The Moon's latitude is ${lat}°; the closer to 0°, the likelier a lunar eclipse.`,
+            `満月：月と太陽の地心黄経が 180° 離れ、明るい面全体が地球を向きます。月の黄緯は ${lat}°、0° に近いほど月食が起こりやすくなります。`,
+          ),
+        value: p.latitudeDeg, unit: '°',
+      });
+      if (!p.eclipse) continue;
+      const solar = p.eclipse.body === 'sun';
+      events.push({
+        kind: solar ? 'solar-eclipse' : 'lunar-eclipse',
+        bodyId: 'moon', jd: p.eclipse.greatestJd, date: dateFromJd(p.eclipse.greatestJd),
+        description: ECLIPSE_DESC[`${solar ? 'solar' : 'lunar'}-${p.eclipse.type}`],
+      });
     }
   }
 
   // ---- Equinoxes / Solstices / Earth peri/aphelion ----
   // Earth heliocentric ecliptic longitude crossings: 0° vernal, 90° summer,
   // 180° autumn, 270° winter solstice.
-  let prevLon = -1, prevDist = -1;
+  let prevLon = -1;
   for (let jd = startJd; jd <= endJd; jd += 1) {
-    const e = ctx.earthPos(jd);
-    // Earth's longitude as seen from Sun. Sun's ecliptic longitude as seen
-    // from Earth is opposite (rev by 180°). For equinox/solstice we use the
-    // sun's geocentric longitude (which is what astronomers reference).
-    const sunLon = (Math.atan2(-e.y, -e.x) * 180 / Math.PI + 360) % 360;
-    const dist = e.length();
+    // Seasons are defined by the Sun's apparent longitude from the equinox
+    // of date. The J2000 longitude would put them ~9 hours late by 2026.
+    const sunLon = apparentSunLonDeg(jd);
 
     if (prevLon >= 0) {
       // Detect crossing of 0/90/180/270 in sun's geocentric longitude
@@ -384,26 +358,21 @@ export function scanEvents(
       ];
       for (const tg of targets) {
         if (crossesAngle(prevLon, sunLon, tg.deg)) {
+          const at = bisect(
+            (x) => ((apparentSunLonDeg(x) - tg.deg + 540) % 360) - 180, jd - 1, jd,
+          );
           events.push({
             kind: tg.kind,
             bodyId: 'earth',
-            jd: jd - 0.5,
-            date: dateFromJd(jd - 0.5),
+            jd: at,
+            date: dateFromJd(at),
             description: tg.desc,
             value: tg.deg, unit: '°',
           });
         }
       }
     }
-    if (prevDist > 0) {
-      // Detect local extrema of Earth-Sun distance
-      // Use 3-day window via prevDist & next sample (look-ahead): simple mark min/max by sign change of derivative
-      // Defer comparison via a small ring buffer:
-      // For simplicity, store last 3 days and detect turning point.
-    }
     prevLon = sunLon;
-    prevDist = dist;
-    void prevDist;
   }
 
   // Earth perihelion/aphelion using a simple 3-day local-extremum scan

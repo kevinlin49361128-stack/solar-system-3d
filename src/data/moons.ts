@@ -86,7 +86,7 @@ export const MOON: BodyDescriptor = {
   category: 'moon',
   physical: { radiusKm: 1737.4, massKg: 7.342e22, rotationPeriodDays: 27.321661, axialTiltDeg: 6.68 },
   // Meeus 1998 ch. 47 perturbation theory — drops position error from
-  // ~6 arcmin (basic Kepler) to ~10 arcsec, restoring eclipse / occultation
+  // ~6 arcmin (basic Kepler) to ~5 arcsec, restoring eclipse / occultation
   // timing fidelity.
   propagator: new LunarPropagator(),
   appearance: { color: 0xb8b3a8, textureUrl: '/textures/moon.webp' },

@@ -25,15 +25,14 @@ import { observerEcliptic } from './topocentric';
  * umbraRadiusKm sign in returned samples.
  *
  * Coordinate convention: ECEF (Earth-Centered Earth-Fixed) for the
- * surface intersection, then converted to geodetic lat/lon. Earth is
- * modeled as a sphere here (radius = R_earth_km); WGS-84 ellipsoid
- * correction would shift the path by ~10 km worst case which is fine
- * for the educational visualisation.
+ * surface intersection, then converted to geodetic lat/lon on the WGS-84
+ * ellipsoid (a spherical Earth is off by up to ~0.2° in latitude).
  */
 
 const R_SUN_KM = 695700;
 const R_MOON_KM = 1737.4;
-const R_EARTH_KM = 6371;
+const EARTH_EQ_RADIUS_KM = 6378.137;
+const EARTH_POLAR_RATIO = 1 - 1 / 298.257223563;
 const AU_KM = 1.495978707e8;
 const RAD2DEG = 180 / Math.PI;
 
@@ -105,9 +104,11 @@ export function computeEclipsePath(
     const cosSep = Math.max(-1, Math.min(1, sunFromEarth.dot(moonFromEarth)));
     const separationDeg = Math.acos(cosSep) * RAD2DEG;
 
-    // Sun-Moon distance (Sun-side line passing through Moon).
-    // This is the apex distance of both umbra and penumbra cones.
-    const sunMoonDistKm = sunDistKm; // Earth-Sun ≈ Earth-Moon + Moon-Sun → Moon-Sun ≈ sunDist; correct to within 0.5%.
+    const moonGeoKm = moonGeoEcl.clone().multiplyScalar(AU_KM);
+    // Shadow axis: from the Sun's centre through the Moon's centre.
+    const dir = moonGeoKm.clone().addScaledVector(sunFromEarth, -sunDistKm);
+    const sunMoonDistKm = dir.length();
+    dir.divideScalar(sunMoonDistKm);
 
     // Cone half-angles. tan(α) ≈ (R_sun ± R_moon) / sun-moon distance.
     const tanAlphaU = (R_SUN_KM - R_MOON_KM) / sunMoonDistKm;
@@ -117,20 +118,17 @@ export function computeEclipsePath(
     //   L_umbra = R_moon / tan(α_umbra). Positive ≈ 374,000 km.
     const lUmbra = R_MOON_KM / tanAlphaU;
 
-    // Shadow line: parametric ray from sun-center through moon-center.
-    // We work in Earth-centered ecliptic coords:
-    //   Point on line at parameter t: Moon_pos + t · (-sunFromEarth)
-    //   (i.e. extended from Moon away from Sun)
-    // Intersect with sphere |P| = R_earth_AU.
-    // We need the point in km; convert moonGeoEcl to km.
-    const moonGeoKm = moonGeoEcl.clone().multiplyScalar(AU_KM);
-    const dir = sunFromEarth.clone().multiplyScalar(-1); // anti-sun = shadow direction
-
-    // Solve |moonGeoKm + t·dir|² = R_earth²
-    // (moonGeoKm·moonGeoKm) + 2·t·(moonGeoKm·dir) + t² = R_earth²
-    const A = 1;
-    const B = 2 * moonGeoKm.dot(dir);
-    const C = moonGeoKm.dot(moonGeoKm) - R_EARTH_KM * R_EARTH_KM;
+    // Intersect the axis with the ellipsoid. In Earth-fixed axes, stretching
+    // z by the polar ratio turns the ellipsoid into a sphere of radius a.
+    const axes = observerEcliptic(0, 0, jd); // zenith=+X, east=+Y, north=+Z
+    const toStretchedEcef = (v: Vector3) => new Vector3(
+      v.dot(axes.zenith), v.dot(axes.east), v.dot(axes.north) / EARTH_POLAR_RATIO,
+    );
+    const m = toStretchedEcef(moonGeoKm);
+    const d = toStretchedEcef(dir);
+    const A = d.dot(d);
+    const B = 2 * m.dot(d);
+    const C = m.dot(m) - EARTH_EQ_RADIUS_KM * EARTH_EQ_RADIUS_KM;
     const disc = B * B - 4 * A * C;
 
     let latDeg: number | null = null;
@@ -146,27 +144,14 @@ export function computeEclipsePath(
       const t2 = (-B + sqrtDisc) / (2 * A);
       const t = t1 > 0 ? t1 : t2; // first positive intersection
       if (t > 0) {
-        const hit = moonGeoKm.clone().addScaledVector(dir, t);
-        // hit is in Earth-centered ecliptic coords. Convert to ECEF
-        // (Earth-Centered Earth-Fixed) by removing GMST rotation.
-        const obs = observerEcliptic(0, 0, jd);
-        // observerEcliptic returns the (ECEF +X = lon 0 prime meridian)
-        // basis IN ecliptic coords, expressed as zenith/east/north at
-        // (lat 0, lon 0). Use these to project `hit` into ECEF.
-        // The basis at lat 0 lon 0 has:
-        //   zenith ↔ ECEF +X (toward prime meridian on equator)
-        //   east   ↔ ECEF +Y
-        //   north  ↔ ECEF +Z (north pole)
-        const x = hit.dot(obs.zenith);  // ECEF X
-        const y = hit.dot(obs.east);    // ECEF Y
-        const z = hit.dot(obs.north);   // ECEF Z
+        const hit = m.addScaledVector(d, t);
+        // A geodetic normal is steeper than the geocentric radius by 1/ratio²;
+        // z is already stretched by one factor.
+        latDeg = Math.atan2(hit.z, Math.hypot(hit.x, hit.y) * EARTH_POLAR_RATIO) * RAD2DEG;
+        lonDeg = Math.atan2(hit.y, hit.x) * RAD2DEG;
 
-        const r = Math.sqrt(x * x + y * y + z * z);
-        latDeg = Math.asin(z / r) * RAD2DEG;
-        lonDeg = Math.atan2(y, x) * RAD2DEG;
-
-        // Distance from Moon to surface hit point.
-        const moonToHit = moonGeoKm.distanceTo(hit);
+        // `dir` is a unit vector, so t is already the Moon→surface distance.
+        const moonToHit = t;
         // Umbra radius at surface: (L_umbra − moonToHit) · tan(α_umbra)
         // Positive = umbra cone tip is past the surface (TOTAL eclipse here).
         // Negative = surface is past the cone tip → ANNULAR (we plot the
@@ -197,8 +182,8 @@ export function computeEclipsePath(
         peakUmbraType = 'partial';
       }
     }
-    if (latDeg != null && Math.abs(umbraRadiusKm) > maxWidth) {
-      maxWidth = Math.abs(umbraRadiusKm) * 2;
+    if (latDeg != null) {
+      maxWidth = Math.max(maxWidth, Math.abs(umbraRadiusKm) * 2);
     }
   }
 

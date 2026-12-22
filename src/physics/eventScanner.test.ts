@@ -51,17 +51,16 @@ describe('scanEvents — 2025 calendar year', () => {
     }
   });
 
-  it('detects roughly one new moon and one full moon per lunation (~monthly)', () => {
-    const newMoons = ev().filter((e) => e.kind === 'new-moon');
-    const fullMoons = ev().filter((e) => e.kind === 'full-moon');
-    // A year has 12-13 lunations. The truncated lunar series + 6h scan grid
-    // occasionally drops one near a threshold, so the floor is 10 (this is a
-    // regression lock on current behaviour, not a grade of the model's
-    // sensitivity). Anything <10 or >14 signals a real detection regression.
-    expect(newMoons.length).toBeGreaterThanOrEqual(10);
-    expect(newMoons.length).toBeLessThanOrEqual(14);
-    expect(fullMoons.length).toBeGreaterThanOrEqual(10);
-    expect(fullMoons.length).toBeLessThanOrEqual(14);
+  it('finds every 2025 lunation (12 new, 12 full)', () => {
+    expect(ev().filter((e) => e.kind === 'new-moon').length).toBe(12);
+    expect(ev().filter((e) => e.kind === 'full-moon').length).toBe(12);
+  });
+
+  it('season markers match published 2025 times to 6 minutes', () => {
+    const got = ev().filter((e) => e.kind === 'equinox' || e.kind === 'solstice').map((e) => e.date.getTime());
+    const want = ['2025-03-20T09:01Z', '2025-06-21T02:42Z', '2025-09-22T18:19Z', '2025-12-21T15:03Z'].map(Date.parse);
+    expect(got.length).toBe(4);
+    want.forEach((w, i) => expect(Math.abs(got[i] - w)).toBeLessThan(6 * 60_000));
   });
 
   it('detects exactly the 4 equinox/solstice markers near their canonical dates', () => {

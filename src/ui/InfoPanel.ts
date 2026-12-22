@@ -3,6 +3,7 @@ import type { SolarSystem } from '../scene/SolarSystem';
 import type { SimulationClock } from '../time/SimulationClock';
 import type { CameraController } from '../controls/CameraController';
 import type { EventsPanel } from './EventsPanel';
+import { formatEventDate } from './readoutFormat';
 import { AU_KM } from '../physics/constants';
 import { J2_BODIES, computeJ2SecularRates, J2PerturbedKeplerPropagator } from '../physics/j2Perturbation';
 import { habitableZoneAUExtended, classifyHabitability, type HabitabilityBucket } from '../physics/habitableZone';
@@ -1633,7 +1634,7 @@ export class InfoPanel {
       if (ev) {
         const days = ev.jd - jd;
         if (days < 365) {
-          const dateStr = ev.date.toISOString().slice(0, 10);
+          const dateStr = formatEventDate(ev);
           const rel = days < 1 ? `${Math.round(days * 24)} ${t('info.time.hoursLater')}`
                    : days < 60 ? `${Math.round(days)} ${t('info.time.daysLater')}`
                    : `${(days / 30).toFixed(1)} ${t('info.time.monthsLater')}`;

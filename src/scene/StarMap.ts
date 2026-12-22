@@ -303,7 +303,7 @@ export function starScenePosition(
     raHours = corr.raHours;
     decDeg = corr.decDeg;
   }
-  let dirEcl = raDecToEcliptic(raHours, decDeg, jd);
+  let dirEcl = raDecToEcliptic(raHours, decDeg);
   if (earthSunDirEcl) {
     dirEcl = applyAberration(dirEcl, earthSunDirEcl);
   }

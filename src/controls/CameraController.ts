@@ -445,8 +445,7 @@ export class CameraController {
 
   /**
    * Compute alt/az (degrees) of a fixed star at given J2000 (RA, Dec).
-   * Applies (in order): proper motion if pm provided, IAU 1976 precession to
-   * the current epoch, annual aberration via Earth's heliocentric motion,
+   * Applies (in order): proper motion if pm provided, annual aberration via Earth's heliocentric motion,
    * then Bennett atmospheric refraction.
    */
   getStarAltAz(
@@ -462,7 +461,7 @@ export class CameraController {
       ra = corr.raHours;
       dec = corr.decDeg;
     }
-    let dirEcl = raDecToEcliptic(ra, dec, jd);
+    let dirEcl = raDecToEcliptic(ra, dec);
     // Apply annual aberration: shift toward Earth's heliocentric velocity.
     // Earth's sun-to-earth vector at this jd, normalised:
     const earthEntry = this.solarSystem.getBody('earth');

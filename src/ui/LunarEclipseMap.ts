@@ -5,8 +5,8 @@ import {
   computeLunarEclipse,
   type LunarEclipseResult,
 } from '../physics/lunarEclipseGeometry';
-import { sunPositionEcliptic } from '../physics/solarPosition';
-import { moonPositionEcliptic } from '../physics/lunarPosition';
+import { sunPositionEclipticJ2000 } from '../physics/solarPosition';
+import { moonPositionEclipticJ2000 } from '../physics/lunarPosition';
 
 /**
  * Diagrammatic visualisation of a lunar eclipse: Earth's umbra (dark)
@@ -45,8 +45,8 @@ export class LunarEclipseMap {
   }
 
   show(peakJd: number, label: string): void {
-    const sun = (jd: number): Vector3 => sunPositionEcliptic(jd);
-    const moon = (jd: number): Vector3 => moonPositionEcliptic(jd);
+    const sun = (jd: number): Vector3 => sunPositionEclipticJ2000(jd);
+    const moon = (jd: number): Vector3 => moonPositionEclipticJ2000(jd);
     this.currentResult = computeLunarEclipse(sun, moon, peakJd, 0.25, 1 / 1440);
     this.titleEl.textContent = label;
     this.el.style.display = '';

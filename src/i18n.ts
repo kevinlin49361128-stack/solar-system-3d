@@ -735,7 +735,6 @@ const TRANSLATIONS: Record<string, Record<Lang, string>> = {
   'events.lunarContactBtn':  { 'zh-Hant': '🌑 接觸圖', 'en': '🌑 Contact diagram', 'ja': '🌑 接触図' },
   'events.eclipsePathLabel': { 'zh-Hant': '日食食帶', 'en': 'Solar eclipse path', 'ja': '日食帯' },
   'events.lunarContactLabel':{ 'zh-Hant': '月食接觸圖', 'en': 'Lunar eclipse contacts', 'ja': '月食接触図' },
-  'events.maybeEclipse':     { 'zh-Hant': '可能日食', 'en': 'Possible eclipse', 'ja': '日食の可能性' },
 
   // CalcPanel — table column headers (some defined earlier; only add new ones)
   'calc.body':         { 'zh-Hant': '天體',     'en': 'Body',           'ja': '天体' },
@@ -816,8 +815,8 @@ const TRANSLATIONS: Record<string, Record<Lang, string>> = {
   'event.kind.elongation-west':    { 'zh-Hant': '西大距',      'en': 'Greatest western elongation', 'ja': '西方最大離角' },
   'event.kind.new-moon':           { 'zh-Hant': '新月',        'en': 'New moon',              'ja': '新月' },
   'event.kind.full-moon':          { 'zh-Hant': '滿月',        'en': 'Full moon',             'ja': '満月' },
-  'event.kind.solar-eclipse':      { 'zh-Hant': '日食（可能）','en': 'Solar eclipse (possible)','ja': '日食（可能性）' },
-  'event.kind.lunar-eclipse':      { 'zh-Hant': '月食（可能）','en': 'Lunar eclipse (possible)','ja': '月食（可能性）' },
+  'event.kind.solar-eclipse':      { 'zh-Hant': '日食','en': 'Solar eclipse','ja': '日食' },
+  'event.kind.lunar-eclipse':      { 'zh-Hant': '月食','en': 'Lunar eclipse','ja': '月食' },
   'event.kind.transit':            { 'zh-Hant': '凌日',        'en': 'Transit',               'ja': '太陽面通過' },
   'event.kind.occultation':        { 'zh-Hant': '月掩星',      'en': 'Lunar occultation',     'ja': '月の掩蔽' },
   'event.kind.equinox':            { 'zh-Hant': '分點',        'en': 'Equinox',               'ja': '分点' },

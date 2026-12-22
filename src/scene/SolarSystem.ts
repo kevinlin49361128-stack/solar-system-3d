@@ -31,6 +31,7 @@ import { LagrangePointsLayer } from './LagrangePoints';
 import type { ScaleController } from '../controls/ScaleController';
 import type { SimulationClock } from '../time/SimulationClock';
 import { gmstRad } from '../physics/topocentric';
+import { precessionInRaRad } from '../physics/precession';
 import { moonLibrationDeg } from '../physics/lunarPosition';
 import { buildNBodyFromDescriptors, NBodyAdapter, type NBodySimulation } from '../physics/nbody';
 import { STARS_AND_PLANETS, SUN } from '../data/bodies';
@@ -496,10 +497,11 @@ export class SolarSystem {
       const out = eclipticToScene(scenePos);
       entry.mesh.setPosition(out);
 
-      // Earth: lock rotation to GMST so the texture aligns with topocentric
-      // observer math. Other bodies just spin at their natural rate.
+      // Earth: lock rotation to sidereal time so the texture aligns with
+      // topocentric observer math. The mesh's pole and prime direction are
+      // J2000, hence the precession correction. Other bodies just spin at their natural rate.
       if (desc.id === 'earth') {
-        entry.mesh.setRotationAngle(gmstRad(jd));
+        entry.mesh.setRotationAngle(gmstRad(jd) - precessionInRaRad(jd));
       } else {
         entry.mesh.advanceRotation(dDays);
       }

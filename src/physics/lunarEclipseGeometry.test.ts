@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { Vector3 } from 'three';
 import { computeLunarEclipse } from './lunarEclipseGeometry';
-import { sunPositionEcliptic } from './solarPosition';
-import { moonPositionEcliptic } from './lunarPosition';
+import { sunPositionEclipticJ2000 } from './solarPosition';
+import { moonPositionEclipticJ2000 } from './lunarPosition';
 
 /**
  * Lunar-eclipse geometry tests, anchored to known events from
@@ -10,8 +10,8 @@ import { moonPositionEcliptic } from './lunarPosition';
  */
 
 describe('computeLunarEclipse', () => {
-  const sun = (jd: number): Vector3 => sunPositionEcliptic(jd);
-  const moon = (jd: number): Vector3 => moonPositionEcliptic(jd);
+  const sun = (jd: number): Vector3 => sunPositionEclipticJ2000(jd);
+  const moon = (jd: number): Vector3 => moonPositionEclipticJ2000(jd);
 
   it('detects 2025-03-14 total lunar eclipse', () => {
     // NASA: greatest eclipse 2025-03-14 06:58 UT, total, magnitude 1.178

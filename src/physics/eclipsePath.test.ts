@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { Vector3 } from 'three';
 import { computeEclipsePath } from './eclipsePath';
+import { sunPositionEclipticJ2000 } from './solarPosition';
+import { moonPositionEclipticJ2000 } from './lunarPosition';
+import { jdFromDate } from './constants';
 
 /**
  * Synthetic geometry tests — feed the computer a known sun/moon
@@ -93,5 +96,29 @@ describe('computeEclipsePath', () => {
       // Annular: umbra "radius" is negative (cone tip inside Earth). Magnitude small.
       expect(peakSample.umbraRadiusKm).toBeLessThan(0);
     }
+  });
+});
+
+/** Greatest-eclipse point, type and path width from NASA's eclipse pages. */
+describe('real eclipses vs NASA', () => {
+  it.each([
+    ['2023-10-14T17:59:32Z', 11.4, -83.1, 'annular'],
+    ['2024-04-08T18:17:20Z', 25.3, -104.1, 'total'],
+    ['2026-08-12T17:45:51Z', 65.2, -25.2, 'total'],
+    ['2027-08-02T10:06:50Z', 25.5, 33.2, 'total'],
+  ] as const)('%s', (iso, lat, lon, type) => {
+    const jd = jdFromDate(new Date(iso));
+    const p = computeEclipsePath(jd, (t) => sunPositionEclipticJ2000(t).negate(), moonPositionEclipticJ2000);
+    expect(p.type).toBe(type);
+    const s = p.samples.reduce((a, b) => (Math.abs(b.jd - jd) < Math.abs(a.jd - jd) ? b : a));
+    expect(Math.abs(s.latDeg! - lat)).toBeLessThan(0.4);
+    expect(Math.abs(s.lonDeg! - lon) * Math.cos(lat * Math.PI / 180)).toBeLessThan(0.4);
+  });
+
+  it('reports the full shadow diameter as the maximum width', () => {
+    const jd = jdFromDate(new Date('2024-04-08T18:17:20Z'));
+    const p = computeEclipsePath(jd, (t) => sunPositionEclipticJ2000(t).negate(), moonPositionEclipticJ2000);
+    const widest = Math.max(...p.samples.filter((s) => s.latDeg != null).map((s) => 2 * Math.abs(s.umbraRadiusKm)));
+    expect(p.maxWidthKm).toBeCloseTo(widest, 6);
   });
 });

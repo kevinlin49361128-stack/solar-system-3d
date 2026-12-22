@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { DEG2RAD, J2000_JD, AU_KM, TWO_PI } from './constants';
+import { equatorialDateToJ2000, equatorialToEclipticJ2000 } from './precession';
 
 const EARTH_TILT_DEG = 23.4393;
 const EARTH_TILT_RAD = EARTH_TILT_DEG * DEG2RAD;
@@ -55,8 +56,9 @@ export interface ObserverFrame {
 /**
  * Compute observer's local horizon frame in J2000 ecliptic coordinates.
  *
- * Pipeline: ECEF (Earth-fixed) → ECI equatorial (apply GMST around Z) →
- * ecliptic (rotate around X by -obliquity).
+ * Pipeline: ECEF → equatorial of date (GMST) → J2000 equatorial
+ * (precession) → J2000 ecliptic. Precession belongs here and only here:
+ * star and planet positions stay in J2000.
  */
 export function observerEcliptic(latDeg: number, lonDeg: number, jd: number): ObserverFrame {
   const lat = latDeg * DEG2RAD;
@@ -85,16 +87,10 @@ export function observerEcliptic(latDeg: number, lonDeg: number, jd: number): Ob
     v.z,
   );
 
-  // Equatorial → ecliptic: rotate around X by -ε
-  const ce = Math.cos(EARTH_TILT_RAD);
-  const se = Math.sin(EARTH_TILT_RAD);
-  const rotateX = (v: Vector3) => new Vector3(
-    v.x,
-    v.y * ce + v.z * se,
-    -v.y * se + v.z * ce,
-  );
-
-  const transform = (v: Vector3) => rotateX(rotateZ(v));
+  // GMST is measured from the equinox of date, so the result is of-date
+  // equatorial and must be precessed before it can meet J2000 positions.
+  const transform = (v: Vector3) =>
+    equatorialToEclipticJ2000(equatorialDateToJ2000(rotateZ(v), jd));
 
   return {
     position: transform(ecefPos).multiplyScalar(EARTH_RADIUS_AU),
@@ -104,15 +100,6 @@ export function observerEcliptic(latDeg: number, lonDeg: number, jd: number): Ob
   };
 }
 
-/**
- * Convert J2000 equatorial coordinates (RA in hours, Dec in degrees) to a
- * unit direction in the ecliptic-J2000 frame. Useful for fixed stars whose
- * direction does not change with time (within visualisation tolerance).
- *
- * If `jd` is provided, applies IAU 1976 precession to convert to the mean
- * equinox of date. Without precession, by 2100 stars drift ~1.4° from their
- * J2000 catalogue positions.
- */
 /**
  * Apply proper motion to a star's RA/Dec. Inputs in degrees + mas/yr; jd is
  * the target epoch. Output in {raHours, decDeg} at the new epoch.
@@ -192,40 +179,14 @@ export function eclipticDirToRaDec(eclX: number, eclY: number, eclZ: number): { 
   return { raHours: raRad * 12 / Math.PI, decDeg: decRad * 180 / Math.PI };
 }
 
-export function raDecToEcliptic(raHours: number, decDeg: number, jd?: number): Vector3 {
-  let ra = raHours * Math.PI / 12;
-  let dec = decDeg * DEG2RAD;
-
-  if (jd !== undefined) {
-    const T = (jd - J2000_JD) / 36525;
-    // IAU 1976 precession (arcseconds → radians)
-    const arcsec = Math.PI / (180 * 3600);
-    const zeta  = (2306.2181 * T + 0.30188 * T * T + 0.017998 * T * T * T) * arcsec;
-    const z     = (2306.2181 * T + 1.09468 * T * T + 0.018203 * T * T * T) * arcsec;
-    const theta = (2004.3109 * T - 0.42665 * T * T - 0.041833 * T * T * T) * arcsec;
-    // Apply rotation R3(-z) R2(theta) R3(-zeta) to (RA, Dec) on celestial sphere
-    const x0 = Math.cos(dec) * Math.cos(ra);
-    const y0 = Math.cos(dec) * Math.sin(ra);
-    const z0 = Math.sin(dec);
-    // R3(-zeta) around equatorial Z
-    const cZ1 = Math.cos(zeta), sZ1 = Math.sin(zeta);
-    const x1 = cZ1 * x0 + sZ1 * y0;
-    const y1 = -sZ1 * x0 + cZ1 * y0;
-    const z1 = z0;
-    // R2(theta) around equatorial Y
-    const cT = Math.cos(theta), sT = Math.sin(theta);
-    const x2 = cT * x1 - sT * z1;
-    const y2 = y1;
-    const z2 = sT * x1 + cT * z1;
-    // R3(-z)
-    const cZ2 = Math.cos(z), sZ2 = Math.sin(z);
-    const x3 = cZ2 * x2 + sZ2 * y2;
-    const y3 = -sZ2 * x2 + cZ2 * y2;
-    const z3 = z2;
-    ra = Math.atan2(y3, x3);
-    dec = Math.asin(Math.max(-1, Math.min(1, z3)));
-  }
-
+/**
+ * J2000 RA (hours) / Dec (degrees) → unit direction in the J2000 ecliptic
+ * frame. Precession is deliberately not an option here: the scene is J2000,
+ * and `observerEcliptic` accounts for it on the horizon side.
+ */
+export function raDecToEcliptic(raHours: number, decDeg: number): Vector3 {
+  const ra = raHours * Math.PI / 12;
+  const dec = decDeg * DEG2RAD;
   const xEq = Math.cos(dec) * Math.cos(ra);
   const yEq = Math.cos(dec) * Math.sin(ra);
   const zEq = Math.sin(dec);

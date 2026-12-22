@@ -1,3 +1,4 @@
+import type { DetectedEvent } from '../physics/eventScanner';
 /**
  * Pure formatting helpers for the observer-mode readouts (compass,
  * tracking-rate, FOV pill, local clock). Extracted from main.ts so they
@@ -58,4 +59,20 @@ export function formatLocalMeanTime(jd: number, lonDeg: number): string {
   const mm = String(d.getUTCMinutes()).padStart(2, '0');
   const ss = String(d.getUTCSeconds()).padStart(2, '0');
   return `${hh}:${mm}:${ss}`;
+}
+
+const MINUTE_ACCURATE: ReadonlySet<DetectedEvent['kind']> = new Set([
+  'new-moon', 'full-moon', 'solar-eclipse', 'lunar-eclipse', 'equinox', 'solstice',
+]);
+
+/**
+ * Browser-local, like the date picker: in Taiwan an evening-UTC event falls
+ * on the next calendar day. Planet events are sampled daily, so showing a
+ * clock time for those would claim precision they don't have.
+ */
+export function formatEventDate(e: Pick<DetectedEvent, 'kind' | 'date'>): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  const d = e.date;
+  const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return MINUTE_ACCURATE.has(e.kind) ? `${day} ${p(d.getHours())}:${p(d.getMinutes())}` : day;
 }

@@ -2,7 +2,7 @@ import { Vector3 } from 'three';
 import { t } from '../i18n';
 import type { SolarSystem } from '../scene/SolarSystem';
 import { computeEclipsePath, type EclipsePath, type PathSample } from '../physics/eclipsePath';
-import { sunPositionEcliptic } from '../physics/solarPosition';
+import { sunPositionEclipticJ2000 } from '../physics/solarPosition';
 
 /**
  * Floating modal that draws a solar-eclipse path on a world map.
@@ -51,7 +51,7 @@ export class EclipseMap {
     // computeEclipsePath() expects earthHelio = -sun_geocentric, so we
     // negate here.
     const earthHelioAt = (jd: number): Vector3 =>
-      sunPositionEcliptic(jd).clone().multiplyScalar(-1);
+      sunPositionEclipticJ2000(jd).negate();
     const moonGeoAt = (jd: number): Vector3 =>
       moon.descriptor.propagator!.stateAt(jd).position.clone();
     void earth;

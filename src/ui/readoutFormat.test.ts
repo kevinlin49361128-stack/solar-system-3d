@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   cardinalLabel, paCardinal, formatRate, formatFov, formatFocal,
   formatLocalMeanTime,
+  formatEventDate,
 } from './readoutFormat';
 
 describe('cardinalLabel', () => {
@@ -103,5 +104,15 @@ describe('formatLocalMeanTime', () => {
 
   it('wraps across midnight', () => {
     expect(formatLocalMeanTime(J2000, 180)).toBe('00:00:00');
+  });
+});
+
+describe('formatEventDate', () => {
+  const date = new Date(2027, 7, 2, 18, 6);
+  it('shows a local clock time for minute-accurate events', () => {
+    expect(formatEventDate({ kind: 'solar-eclipse', date })).toBe('2027-08-02 18:06');
+  });
+  it('shows only the day for daily-sampled planet events', () => {
+    expect(formatEventDate({ kind: 'opposition', date })).toBe('2027-08-02');
   });
 });

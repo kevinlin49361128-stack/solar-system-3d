@@ -4,6 +4,7 @@ import type { SimulationClock } from '../time/SimulationClock';
 import type { CameraController } from '../controls/CameraController';
 import type { InfoPanel } from './InfoPanel';
 import { scanEvents, eventKindLabel, type DetectedEvent } from '../physics/eventScanner';
+import { formatEventDate } from './readoutFormat';
 import { STARS_AND_PLANETS } from '../data/bodies';
 import { MOONS } from '../data/moons';
 /**
@@ -86,7 +87,7 @@ export class EventsPanel {
       return;
     }
     this.listEl.innerHTML = this.events.map((e, i) => {
-      const dateStr = e.date.toISOString().slice(0, 10);
+      const dateStr = formatEventDate(e);
       // Solar-eclipse rows get an extra "show map" button. Lunar-eclipse
       // rows get a contact-diagram button (different geometry — the
       // shadow falls on the Moon, not on Earth).
@@ -126,13 +127,13 @@ export class EventsPanel {
         // Jump time to the eclipse first so the simulator's body
         // positions match the map.
         this.clock.setDate(e.date);
-        const dateStr = e.date.toISOString().slice(0, 10);
+        const dateStr = formatEventDate(e);
         const desc = langPick(e.description);
         // Strip the leading "label：rest" segment so the title is short. The
         // separator differs by language (zh/ja use 「：」, en uses ":"), so
         // try both before falling back to the maybe-eclipse generic label.
         const head = desc.split('：')[0] || desc.split(':')[0];
-        const label = `${t('events.eclipsePathLabel')} — ${dateStr} (${head || t('events.maybeEclipse')})`;
+        const label = `${t('events.eclipsePathLabel')} — ${dateStr} (${head})`;
         this.eclipseMap?.show(e.jd, label);
       });
     });
@@ -142,7 +143,7 @@ export class EventsPanel {
         const i = parseInt(el.dataset.i!, 10);
         const e = this.events[i];
         this.clock.setDate(e.date);
-        const dateStr = e.date.toISOString().slice(0, 10);
+        const dateStr = formatEventDate(e);
         const label = `${t('events.lunarContactLabel')} — ${dateStr}`;
         this.lunarEclipseMap?.show(e.jd, label);
       });
