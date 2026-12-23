@@ -20,7 +20,7 @@
  *   anything not matching the current version, so stale workers + caches
  *   from previous versions clean themselves up.
  */
-const CACHE_VERSION = 'v2-2026-12-22';
+const CACHE_VERSION = 'v2-2026-12-23';
 const SHELL_CACHE = `shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 

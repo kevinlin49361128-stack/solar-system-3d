@@ -6,6 +6,11 @@ versions roughly follow [SemVer](https://semver.org/) once we hit 1.0.
 
 ## [Unreleased]
 
+## [0.11.0] – 2026-12-23
+
+Precision release: every planet is now within 6″ of JPL Horizons as seen from
+Earth.
+
 ### Added
 - A button to clear drawn sky paths after the info panel is closed.
 
