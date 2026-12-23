@@ -33,9 +33,10 @@ import type { SimulationClock } from '../time/SimulationClock';
 import { gmstRad } from '../physics/topocentric';
 import { precessionInRaRad } from '../physics/precession';
 import { moonLibrationDeg } from '../physics/lunarPosition';
+import { apparentShift, lightDays } from '../physics/apparent';
 import { buildNBodyFromDescriptors, NBodyAdapter, type NBodySimulation } from '../physics/nbody';
 import { STARS_AND_PLANETS, SUN } from '../data/bodies';
-import { MOONS } from '../data/moons';
+import { MOON, MOONS } from '../data/moons';
 import { DWARFS } from '../data/dwarfs';
 import { BELTS } from '../data/belts';
 import { COMETS } from '../data/comets';
@@ -65,8 +66,11 @@ import { HygCloud } from './HygCloud';
 import { ExoplanetHosts } from './ExoplanetHosts';
 import { ExoplanetSystemView } from './ExoplanetSystemView';
 
-/** Perturbations move the fitted ellipse far less than its own drawing error in this time. */
-const ORBIT_REFIT_DAYS = 30;
+/**
+ * Refit an orbit line once the planet has gone this fraction of a revolution.
+ * Earth sets it: the Moon swings Earth's velocity enough to matter within days.
+ */
+const ORBIT_REFIT_FRACTION = 1 / 1000;
 
 interface BodyEntry {
   descriptor: BodyDescriptor;
@@ -104,6 +108,7 @@ export class SolarSystem {
   private spacecraft: SpacecraftLayer | null = null;
   private lagrangePoints: LagrangePointsLayer | null = null;
   private satellites: SatelliteLayer | null = null;
+  private apparentPlaces = false;
   private nbodySim: NBodySimulation | null = null;
   private atmosphereOverlay: AtmosphereOverlay | null = null;
   private milkyWay: MilkyWay | null = null;
@@ -450,6 +455,12 @@ export class SolarSystem {
   // Update loop
   // ------------------------------------------------------------------------
 
+  /**
+   * Draw bodies where they appear from Earth (light time + aberration) rather
+   * than where they are. For the observer view, whose stars are apparent too.
+   */
+  setApparentPlaces(on: boolean): void { this.apparentPlaces = on; }
+
   update(jd: number): void {
     const dDays = jd - this.lastJd;
     this.lastJd = jd;
@@ -466,20 +477,27 @@ export class SolarSystem {
       }
     }
 
+    // Exaggerated scales would blow the Sun's tiny shift up into a visible jump.
+    const earthState = this.apparentPlaces && this.scaler.getMode() === 'real'
+      ? this.bodies.get('earth')?.descriptor.propagator?.stateAt(jd) : undefined;
+    const lightDelay = new Map<string, number>();
+
     for (const entry of this.bodies.values()) {
       const desc = entry.descriptor;
 
       // Sun has no propagator — in geocentric mode we still need to position
       // it at -earthHelioPos (scaled). Heliocentric mode leaves it at origin.
       if (desc.id === 'sun') {
+        const sunPos = earthState
+          ? apparentShift({ position: new Vector3(), velocity: new Vector3() }, earthState) : new Vector3();
         if (isGeocentric && earthHelioPos) {
-          const sunGeoPos = earthHelioPos.clone().multiplyScalar(-1);
+          const sunGeoPos = sunPos.sub(earthHelioPos);
           const len = sunGeoPos.length();
           const scaledLen = this.scaler.distanceAU(len);
           if (len > 0) sunGeoPos.multiplyScalar(scaledLen / len);
           entry.mesh.setPosition(eclipticToScene(sunGeoPos));
         } else {
-          entry.mesh.setPosition(new Vector3(0, 0, 0));
+          entry.mesh.setPosition(eclipticToScene(sunPos));
         }
         entry.mesh.advanceRotation(dDays);
         continue;
@@ -487,9 +505,10 @@ export class SolarSystem {
 
       if (!desc.propagator) continue;
 
-      const sv = desc.propagator.stateAt(jd);
+      // Moons are seen where they were when the light left their planet.
+      const sv = desc.propagator.stateAt(jd - (lightDelay.get(desc.parentId ?? '') ?? 0));
       if (entry.orbit && desc.propagator.osculatingElementsAt
-        && !(Math.abs(jd - (entry.orbitFitJd ?? NaN)) < ORBIT_REFIT_DAYS)) {
+        && !(Math.abs(jd - (entry.orbitFitJd ?? NaN)) < desc.propagator.elements!.periodDays * ORBIT_REFIT_FRACTION)) {
         entry.orbit.setElements(desc.propagator.osculatingElementsAt(jd), this.scaler);
         entry.orbitFitJd = jd;
       }
@@ -499,6 +518,10 @@ export class SolarSystem {
       // any non-moon body. (Moons stay relative to their parent — handled by
       // the scene-graph parent transform.)
       let pos = sv.position;
+      if (earthState && !isMoon && desc.id !== 'earth') {
+        lightDelay.set(desc.id, lightDays(sv, earthState));
+        pos = pos.clone().add(apparentShift(sv, earthState));
+      }
       if (isGeocentric && earthHelioPos && !isMoon) {
         pos = pos.clone().sub(earthHelioPos);
       }
@@ -1063,7 +1086,7 @@ export class SolarSystem {
   enableNBody(jd: number): void {
     if (this.nbodySim) return;
     const allDescs = [...STARS_AND_PLANETS, ...DWARFS];
-    this.nbodySim = buildNBodyFromDescriptors(allDescs, jd);
+    this.nbodySim = buildNBodyFromDescriptors([...allDescs, MOON], jd);
     for (const d of allDescs) {
       if (d.id === 'sun') continue;
       this.originalPropagators.set(d.id, d.propagator);

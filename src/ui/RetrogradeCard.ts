@@ -1,5 +1,5 @@
 import { t, getLang } from '../i18n';
-import { nextRetrograde, retrogradeTrace, type PositionAt, type Retrograde } from '../physics/retrograde';
+import { nextRetrograde, retrogradeTrace, type StateAt, type Retrograde } from '../physics/retrograde';
 import { jdToDate } from '../physics/dailyEvents';
 import { eclipticDirToRaDec } from '../physics/topocentric';
 import type { RetrogradeLayer } from '../scene/RetrogradeLayer';
@@ -31,7 +31,7 @@ export class RetrogradeCard {
     this.el.className = 'planning-window';
   }
 
-  update(bodyId: string, jd: number, planetAt: PositionAt, earthAt: PositionAt): void {
+  update(bodyId: string, jd: number, planetAt: StateAt, earthAt: StateAt): void {
     const stale = !this.current || jd > this.current.endJd || jd < this.current.startJd - 900;
     const key = this.keyFor(bodyId);
     if (key === this.key && !stale) return;
@@ -51,7 +51,7 @@ export class RetrogradeCard {
     this.el.hidden = true;
   }
 
-  private render(bodyId: string, planetAt: PositionAt, earthAt: PositionAt): void {
+  private render(bodyId: string, planetAt: StateAt, earthAt: StateAt): void {
     const r = this.current;
     this.el.hidden = !r;
     if (!r) return;
@@ -77,7 +77,7 @@ export class RetrogradeCard {
     this.el.replaceChildren(text, button, note);
   }
 
-  private draw(bodyId: string, r: Retrograde, planetAt: PositionAt, earthAt: PositionAt): boolean {
+  private draw(bodyId: string, r: Retrograde, planetAt: StateAt, earthAt: StateAt): boolean {
     const trace = retrogradeTrace(planetAt, earthAt, r);
     this.layer.show(bodyId, trace, [
       { jd: r.startJd, text: `${t('retro.start')} ${day(r.startJd)}` },

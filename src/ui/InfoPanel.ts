@@ -8,6 +8,7 @@ import { AltitudeCurve } from './AltitudeCurve';
 import { RetrogradeCard } from './RetrogradeCard';
 import { AnalemmaCard } from './AnalemmaCard';
 import { AU_KM } from '../physics/constants';
+import { C_AU_PER_DAY } from '../physics/apparent';
 import { J2_BODIES, computeJ2SecularRates, J2PerturbedKeplerPropagator } from '../physics/j2Perturbation';
 import { habitableZoneAUExtended, classifyHabitability, type HabitabilityBucket } from '../physics/habitableZone';
 import { pieChartSvg, compositionListHtml, tempGaugeHtml } from './charts';
@@ -1506,11 +1507,11 @@ export class InfoPanel {
           : bodyObservables(d.id, sv.position, earthHelio, d.physical.radiusKm);
         dynRows.push([t('info.row.distFromEarth'), `${formatNumber(obs.observerDistanceAU, 4)} AU`]);
         // Light-time delay: at this distance you're seeing the body
-        // as it was N seconds/minutes/hours ago. c = 173.14463 AU/day
+        // as it was N seconds/minutes/hours ago. c = 173 AU/day
         // (one light-day = ~173 AU). For Sun/Mercury/Venus this is
         // 3–8 minutes; for outer planets 30 minutes–6 hours; for the
         // Moon, 1.3 seconds.
-        const lightSec = obs.observerDistanceAU * 86400 / 173.14463;
+        const lightSec = obs.observerDistanceAU * 86400 / C_AU_PER_DAY;
         dynRows.push([t('info.row.lightDelay'), formatLightDelay(lightSec)]);
         if (Number.isFinite(obs.apparentMagnitude)) {
           dynRows.push([t('info.row.magnitude'), `${formatMag(obs.apparentMagnitude)}`]);
@@ -1701,7 +1702,7 @@ export class InfoPanel {
     const planet = entry.descriptor.propagator;
     const earth = this.solarSystem.getBody('earth')?.descriptor.propagator;
     if (entry.descriptor.category === 'planet' && bodyId !== 'earth' && planet && earth) {
-      this.retrogradeCard?.update(bodyId, jd, (x) => planet.stateAt(x).position, (x) => earth.stateAt(x).position);
+      this.retrogradeCard?.update(bodyId, jd, (x) => planet.stateAt(x), (x) => earth.stateAt(x));
     } else {
       this.retrogradeCard?.hide();
     }

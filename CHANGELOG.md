@@ -10,14 +10,18 @@ versions roughly follow [SemVer](https://semver.org/) once we hit 1.0.
 - A button to clear drawn sky paths after the info panel is closed.
 
 ### Changed
-- **Jupiter and Saturn now use VSOP87** instead of approximate elements. Their
-  largest error as seen from Earth drops from 0.17° to 7″ (Jupiter) and from
-  0.23° to 5″ (Saturn), measured against JPL Horizons for 1800–2050. Their
-  orbit lines follow the true path, so they still pass through the planet.
+- **All eight planets now use VSOP87** instead of approximate elements. As seen
+  from Earth, the largest errors against JPL Horizons for 1800–2050 were 0.23°
+  (Saturn), 0.17° (Jupiter) and 0.05° (Mars); every planet is now within 6″.
+  Orbit lines follow the true paths, so they still pass through the planets.
+- **Light time and aberration** in the observer view: the Sun, planets, comets
+  and asteroids appear where their light says they were, and moons where they
+  were when it left their planet. Retrograde dates and paths include it too.
 
 ### Fixed
-- The accuracy table claimed ~0.01° for the other planets. It now gives
-  measured figures, up to 0.053° for Mars.
+- The accuracy table claimed ~0.01° for planets that were up to 0.05° off.
+- N-body mode starts from the Earth–Moon barycentre and subtracts the Sun's
+  own motion, so planets no longer drift away from the drawn Sun.
 
 ## [0.10.0] – 2026-12-22
 

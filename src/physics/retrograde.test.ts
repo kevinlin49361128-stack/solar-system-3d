@@ -3,7 +3,7 @@ import { nextRetrograde, retrogradeTrace, longitudeRate } from './retrograde';
 import { PLANETS } from '../data/bodies';
 import { jdFromDate } from './constants';
 
-const at = (id: string) => (jd: number) => PLANETS.find((p) => p.id === id)!.propagator!.stateAt(jd).position;
+const at = (id: string) => (jd: number) => PLANETS.find((p) => p.id === id)!.propagator!.stateAt(jd);
 const jd = (day: string) => jdFromDate(new Date(`${day}T12:00:00Z`));
 
 describe('nextRetrograde', () => {

@@ -1342,6 +1342,7 @@ function tick(now: number): void {
 
   clock.tick(realDt);
   const currentJd = clock.getJd();
+  solarSystem.setApparentPlaces(cameraCtl.getMode() === 'observer');
   solarSystem.update(currentJd);
 
   // Apply proper motion + annual aberration to the named-star sprites

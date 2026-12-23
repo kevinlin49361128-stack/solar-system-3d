@@ -44,8 +44,8 @@ export class EclipseMap {
       console.warn('EclipseMap: earth or moon propagator missing');
       return;
     }
-    // Sun direction: use Meeus AA Ch.25 (~0.01° accuracy) instead of
-    // -earthHelio from KeplerPropagator (which has ~0.5–1° drift). The
+    // Sun direction: use Meeus AA Ch.25 instead of -earthHelio:
+    // it already includes aberration, which the shadow axis needs. The
     // Sun direction's accuracy dominates eclipse-path geographic
     // location since the umbra axis is super-sensitive to it.
     // computeEclipsePath() expects earthHelio = -sun_geocentric, so we

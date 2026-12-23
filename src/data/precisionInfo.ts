@@ -37,10 +37,10 @@ export const PRECISION_INFO: PrecisionEntry[] = [
   {
     id: 'planet-position',
     label: { 'zh-Hant': '行星位置（八大行星）', 'en': 'Planet position (8 majors)', 'ja': '惑星位置（八大惑星）' },
-    source: { 'zh-Hant': '木星、土星用 VSOP87（截斷至約 540 項）；其餘用 JPL 近似根數 + 線性變率', 'en': 'VSOP87 for Jupiter and Saturn (truncated to ~540 terms); JPL approximate elements with linear rates for the rest', 'ja': '木星・土星は VSOP87（約540項に短縮）、その他は JPL 近似軌道要素 + 線形変化率' },
-    accuracy: { 'zh-Hant': '從地球看的最大誤差：木星 7″、土星 5″；水星 0.013°、金星 0.025°、火星 0.053°、天王星 0.035°、海王星 0.017°（1800–2050 對 JPL Horizons 實測）', 'en': 'Largest error as seen from Earth: Jupiter 7″, Saturn 5″; Mercury 0.013°, Venus 0.025°, Mars 0.053°, Uranus 0.035°, Neptune 0.017° (measured against JPL Horizons, 1800–2050)', 'ja': '地球から見た最大誤差：木星 7″、土星 5″、水星 0.013°、金星 0.025°、火星 0.053°、天王星 0.035°、海王星 0.017°（1800〜2050年、JPL Horizons と比較した実測）' },
-    validRange: { 'zh-Hant': '1800–2050（木星、土星 1600–2400）', 'en': '1800–2050 (Jupiter and Saturn 1600–2400)', 'ja': '1800–2050（木星・土星は 1600–2400）' },
-    notIncluded: { 'zh-Hant': '光行時與光行差（約 0.01° 等級）；木星、土星以外的行星間攝動（除非切到 N-body 模式）', 'en': 'Light-travel time and aberration (of order 0.01°); planet–planet perturbations except for Jupiter and Saturn (unless N-body is enabled)', 'ja': '光行時間と光行差（0.01°程度）。木星・土星以外の惑星間摂動（N-bodyモード以外）' },
+    source: { 'zh-Hant': 'VSOP87A 行星理論（截斷至約 2300 項），觀測模式再加光行時與光行差', 'en': 'VSOP87A planetary theory (truncated to ~2300 terms), plus light time and aberration in the observer view', 'ja': 'VSOP87A 惑星理論（約2300項に短縮）。観測モードでは光行時間と光行差も加算' },
+    accuracy: { 'zh-Hant': '從地球看的視位置：八大行星都在 6″（0.002°）內（1800–2050 對 JPL Horizons 實測）', 'en': 'Apparent position from Earth within 6″ (0.002°) for every planet (measured against JPL Horizons, 1800–2050)', 'ja': '地球から見た視位置：すべての惑星で 6″（0.002°）以内（1800〜2050年、JPL Horizons と比較した実測）' },
+    validRange: { 'zh-Hant': '1600–2400', 'en': '1600–2400', 'ja': '1600–2400' },
+    notIncluded: { 'zh-Hant': '章動（約 0.003°，影響仰角與方位）；3D 太陽系畫面顯示真實位置，不加光行時', 'en': 'Nutation (~0.003°, affects altitude and azimuth); the 3D solar-system view shows true positions, without light time', 'ja': '章動（約0.003°、高度と方位に影響）。3D太陽系表示は光行時間を加えない実際の位置' },
   },
   {
     id: 'moon-position',
@@ -78,8 +78,7 @@ export const PRECISION_INFO: PrecisionEntry[] = [
     label: { 'zh-Hant': '行星逆行日期', 'en': 'Planet retrograde dates', 'ja': '惑星の逆行期間' },
     source: { 'zh-Hant': '由行星位置求地心黃經變化率為零的時刻', 'en': 'Zero of the geocentric ecliptic-longitude rate, from the planet positions above', 'ja': '上記の惑星位置から、地心黄経の変化率がゼロになる時刻を計算' },
     accuracy: { 'zh-Hant': '與公布的留點日期相差 1.5 天內（水星、火星、木星、土星測試）', 'en': 'Within 1.5 days of published station dates (tested for Mercury, Mars, Jupiter and Saturn)', 'ja': '公表されている留の日付と1.5日以内（水星・火星・木星・土星で検証）' },
-    validRange: { 'zh-Hant': '1800–2050', 'en': '1800–2050', 'ja': '1800–2050' },
-    notIncluded: { 'zh-Hant': '光行時、光行差', 'en': 'Light-travel time, aberration', 'ja': '光行時間、光行差' },
+    validRange: { 'zh-Hant': '1600–2400', 'en': '1600–2400', 'ja': '1600–2400' },
   },
   {
     id: 'analemma',
@@ -117,7 +116,7 @@ export const PRECISION_INFO: PrecisionEntry[] = [
     id: 'nbody',
     label: { 'zh-Hant': 'N-body 重力模擬（可選）', 'en': 'N-body gravity (optional)', 'ja': 'N-body重力（オプション）' },
     source: { 'zh-Hant': 'Velocity Verlet 或 Yoshida 4 階；可選水星近日點 GR 修正', 'en': 'Velocity Verlet or Yoshida 4th order; optional Mercury perihelion GR correction', 'ja': 'Velocity Verlet または Yoshida 4次；水星近日点GR補正は任意' },
-    accuracy: { 'zh-Hant': '能量守恆 ~10⁻⁶ 級；長期演化才看得到攝動效果', 'en': 'Energy conservation ~10⁻⁶; perturbation effects only visible over long simulations', 'ja': 'エネルギー保存 ~10⁻⁶；摂動効果は長期シミュレーションでのみ顕在化' },
+    accuracy: { 'zh-Hant': '能量守恆 ~10⁻⁶ 級；一天步長使地球位置每 5 年偏約 0.3°、金星約 0.8°；長期演化才看得到攝動效果', 'en': 'Energy conservation ~10⁻⁶; the 1-day step puts Earth ~0.3° and Venus ~0.8° off after 5 years; perturbation effects only visible over long simulations', 'ja': 'エネルギー保存 ~10⁻⁶；1日ステップのため5年で地球は約0.3°、金星は約0.8°ずれる；摂動効果は長期シミュレーションでのみ顕在化' },
     validRange: { 'zh-Hant': '步長相關；預設 1 day/step 對行星穩定', 'en': 'Step-size dependent; default 1 day/step is stable for planets', 'ja': 'ステップ依存；デフォルト1日/ステップで惑星は安定' },
     notIncluded: { 'zh-Hant': '彗星與太空船不參與攝動；非重力項（彗星 outgassing、輻射壓）未建模', 'en': 'Comets and spacecraft don\'t feed back perturbations; non-gravitational forces (comet outgassing, radiation pressure) not modelled', 'ja': '彗星と宇宙船は摂動に寄与しない；非重力項（彗星アウトガス、放射圧）はモデル化されていない' },
   },

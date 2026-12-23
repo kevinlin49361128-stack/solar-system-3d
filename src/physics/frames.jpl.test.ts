@@ -7,6 +7,7 @@ import { PLANETS } from '../data/bodies';
 import { MOON } from '../data/moons';
 import { solarSpherical, nutationInLongitudeDeg } from './solarPosition';
 import { moonPositionEcliptic } from './lunarPosition';
+import { apparentShift } from './apparent';
 import { tdtFromUtcJd } from './timeScales';
 
 /**
@@ -36,18 +37,20 @@ function separationDeg([az1, el1]: [number, number], [az2, el2]: [number, number
 }
 
 describe('observer frame vs JPL Horizons', () => {
-  const at = (id: string, jd: number) => PLANETS.find((p) => p.id === id)!.propagator!.stateAt(jd).position;
+  const at = (id: string, jd: number) => PLANETS.find((p) => p.id === id)!.propagator!.stateAt(jd);
+  const rest = { position: new Vector3(), velocity: new Vector3() };
   for (const [key, bodies] of Object.entries(JPL)) {
     const jd = Number(key);
     it.each(Object.entries(bodies))(`${key} %s matches`, (id, want) => {
       const f = observerEcliptic(22.6273, 120.3014, jd);
       const earth = at('earth', jd);
-      const pos = id === 'sun' ? new Vector3()
-        : id === 'moon' ? MOON.propagator!.stateAt(jd).position.clone().add(earth) : at(id, jd).clone();
-      const a = dirToAltAz(pos.sub(earth).sub(f.position), f.zenith, f.east, f.north);
+      const body = id === 'sun' ? rest : id === 'moon' ? MOON.propagator!.stateAt(jd) : at(id, jd);
+      const pos = body.position.clone();
+      if (id !== 'moon') pos.sub(earth.position).add(apparentShift(body, earth));
+      const a = dirToAltAz(pos.sub(f.position), f.zenith, f.east, f.north);
       expect(separationDeg([a.azRad / D, a.altRad / D], want))
-        // What remains for Jupiter and Saturn is mostly light time and aberration.
-        .toBeLessThan(id === 'jupiter' || id === 'saturn' ? 0.02 : 0.05);
+        // What remains is mostly nutation, which the horizon frame leaves out.
+        .toBeLessThan(0.007);
     });
   }
 });

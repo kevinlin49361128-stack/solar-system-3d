@@ -1,4 +1,5 @@
 import { PerspectiveCamera, Vector3 } from 'three';
+import { apparentShift, lightDays } from '../physics/apparent';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { SolarSystem } from '../scene/SolarSystem';
 import type { SimulationClock } from '../time/SimulationClock';
@@ -339,8 +340,8 @@ export class CameraController {
   }
 
   /**
-   * Heliocentric (or root-frame) body position at JD, walking up the
-   * parent chain so moon-of-planet positions are relative to the Sun.
+   * Apparent body position at JD, as placed in the scene in observer mode
+   * (see SolarSystem.setApparentPlaces), relative to the Sun.
    * Returns the position in the ecliptic-J2000 frame.
    */
   private bodyEclipticAt(bodyId: string, jd: number): Vector3 | null {
@@ -349,24 +350,24 @@ export class CameraController {
     // Sun (and any body without a propagator) sits at the scene origin
     // in heliocentric ecliptic coords — its apparent motion in observer
     // frame comes entirely from Earth's orbit + rotation.
-    const pos = entry.descriptor.propagator
-      ? entry.descriptor.propagator.stateAt(jd).position.clone()
-      : new Vector3(0, 0, 0);
-    let parentId: string | null | undefined = entry.descriptor.parentId;
-    while (parentId) {
-      const parent = this.solarSystem.getBody(parentId);
-      if (!parent?.descriptor.propagator) break;
-      pos.add(parent.descriptor.propagator.stateAt(jd).position);
-      parentId = parent.descriptor.parentId;
+    const { parentId, propagator } = entry.descriptor;
+    const earth = this.solarSystem.getBody('earth')?.descriptor.propagator?.stateAt(jd);
+    const parent = parentId ? this.solarSystem.getBody(parentId)?.descriptor.propagator : undefined;
+    // The Moon's series already includes its light time.
+    if (parentId === 'earth') {
+      return propagator && earth ? propagator.stateAt(jd).position.clone().add(earth.position) : null;
     }
+    const root = (parent ?? propagator)?.stateAt(jd) ?? { position: new Vector3(), velocity: new Vector3() };
+    const pos = root.position.clone();
+    const delay = earth && bodyId !== 'earth' ? lightDays(root, earth) : 0;
+    if (earth && bodyId !== 'earth') pos.add(apparentShift(root, earth));
+    if (parent && propagator) pos.add(propagator.stateAt(jd - delay).position);
     return pos;
   }
 
   /**
    * Apparent (refraction-corrected) alt/az of a body at given JD. Used
-   * for finite-difference angular-velocity calculation. Aberration is
-   * intentionally NOT applied here since the velocity diff cancels its
-   * roughly-constant offset.
+   * for finite-difference angular-velocity calculation and the altitude curve.
    */
   getBodyAltAzAt(bodyId: string, jd: number): { altDeg: number; azDeg: number } | null {
     const ctx = this.observerContextAt(jd);

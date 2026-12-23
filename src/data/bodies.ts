@@ -1,14 +1,15 @@
-import { KeplerPropagator } from '../physics/keplerPropagator';
 import { Vsop87Propagator } from '../physics/vsop87';
-import { VSOP87_JUPITER, VSOP87_SATURN } from './vsop87Giants';
+import {
+  VSOP87_MERCURY, VSOP87_VENUS, VSOP87_EARTH, VSOP87_MARS,
+  VSOP87_JUPITER, VSOP87_SATURN, VSOP87_URANUS, VSOP87_NEPTUNE,
+} from './vsop87Series';
 import type { BodyDescriptor, PropagatorSource } from '../physics/types';
 import { DETAILS } from './body-details';
 
 /**
  * Sun + 8 planets.
  *
- * Jupiter and Saturn positions come from VSOP87; their elements below only
- * describe the mean orbit.
+ * Positions come from VSOP87; the elements below only describe the mean orbit.
  *
  * Orbital elements (J2000) and rates per Julian century are taken from
  * NASA JPL "Approximate Positions of the Planets":
@@ -17,18 +18,10 @@ import { DETAILS } from './body-details';
  * Period (days) is computed from L̇ when present; we set it explicitly so
  * mean motion in the propagator is correct without assumptions.
  */
-const JPL_APPROX_POS: PropagatorSource = {
-  label: 'NASA JPL Approximate Positions of the Planets',
-  url: 'https://ssd.jpl.nasa.gov/planets/approx_pos.html',
-  note: 'J2000 elements + linear rates (1800–2050, heliocentric error up to ~2′)',
-  validJdMin: 2378497.5,  // 1800-01-01
-  validJdMax: 2469807.5,  // 2050-01-01
-};
-
 const VSOP87: PropagatorSource = {
   label: 'VSOP87A (Bretagnon & Francou 1988), truncated',
   url: 'https://ftp.imcce.fr/pub/ephem/planets/vsop87/',
-  note: 'within 5″ of JPL Horizons, heliocentric (measured 1600–2400)',
+  note: 'within 8″ of JPL Horizons, heliocentric (measured 1600–2400)',
   validJdMin: 2305447.5,  // 1600-01-01
   validJdMax: 2597641.5,  // 2400-01-01
 };
@@ -63,7 +56,7 @@ export const MERCURY: BodyDescriptor = {
     radiusKm: 2439.7, massKg: 3.3011e23, rotationPeriodDays: 58.646, axialTiltDeg: 0.034,
     poleRaJ2000Deg: 281.0103, poleDecJ2000Deg: 61.4155,  // IAU WGCCRE 2015
   },
-  propagator: new KeplerPropagator({
+  propagator: new Vsop87Propagator(VSOP87_MERCURY, {
     a: 0.38709927, aDot: 0.00000037,
     e: 0.20563593, eDot: 0.00001906,
     iDeg: 7.00497902, iDotDeg: -0.00594749,
@@ -71,7 +64,7 @@ export const MERCURY: BodyDescriptor = {
     varpiDeg: 77.45779628, varpiDotDeg: 0.16047689,
     OmegaDeg: 48.33076593, OmegaDotDeg: -0.12534081,
     periodDays: 87.9691,
-  }, JPL_APPROX_POS),
+  }, 1 / 6023600, VSOP87),
   appearance: { color: 0x8c8275, textureUrl: '/textures/mercury.webp' },
   details: DETAILS.mercury,
 };
@@ -91,7 +84,7 @@ export const VENUS: BodyDescriptor = {
     // appears to rotate clockwise as viewed from solar north).
     poleRaJ2000Deg: 272.76, poleDecJ2000Deg: 67.16,
   },
-  propagator: new KeplerPropagator({
+  propagator: new Vsop87Propagator(VSOP87_VENUS, {
     a: 0.72333566, aDot: 0.00000390,
     e: 0.00677672, eDot: -0.00004107,
     iDeg: 3.39467605, iDotDeg: -0.00078890,
@@ -99,7 +92,7 @@ export const VENUS: BodyDescriptor = {
     varpiDeg: 131.60246718, varpiDotDeg: 0.00268329,
     OmegaDeg: 76.67984255, OmegaDotDeg: -0.27769418,
     periodDays: 224.701,
-  }, JPL_APPROX_POS),
+  }, 1 / 408523.71, VSOP87),
   appearance: {
     color: 0xe4c186,
     textureUrl: '/textures/venus.webp',
@@ -121,7 +114,7 @@ export const EARTH: BodyDescriptor = {
     // overrides the spin angle each frame, so this just orients the tilt.
     poleRaJ2000Deg: 0.0, poleDecJ2000Deg: 90.0,
   },
-  propagator: new KeplerPropagator({
+  propagator: new Vsop87Propagator(VSOP87_EARTH, {
     a: 1.00000261, aDot: 0.00000562,
     e: 0.01671123, eDot: -0.00004392,
     iDeg: -0.00001531, iDotDeg: -0.01294668,
@@ -129,7 +122,7 @@ export const EARTH: BodyDescriptor = {
     varpiDeg: 102.93768193, varpiDotDeg: 0.32327364,
     OmegaDeg: 0.0, OmegaDotDeg: 0.0,
     periodDays: 365.256,
-  }, JPL_APPROX_POS),
+  }, 1 / 328900.56, VSOP87),
   appearance: {
     color: 0x3d7ec9,
     textureUrl: '/textures/earth.webp',
@@ -151,7 +144,7 @@ export const MARS: BodyDescriptor = {
     radiusKm: 3389.5, massKg: 6.4171e23, rotationPeriodDays: 1.02595675, axialTiltDeg: 25.19,
     poleRaJ2000Deg: 317.681, poleDecJ2000Deg: 52.886,
   },
-  propagator: new KeplerPropagator({
+  propagator: new Vsop87Propagator(VSOP87_MARS, {
     a: 1.52371034, aDot: 0.00001847,
     e: 0.09339410, eDot: 0.00007882,
     iDeg: 1.84969142, iDotDeg: -0.00813131,
@@ -159,7 +152,7 @@ export const MARS: BodyDescriptor = {
     varpiDeg: -23.94362959, varpiDotDeg: 0.44441088,
     OmegaDeg: 49.55953891, OmegaDotDeg: -0.29257343,
     periodDays: 686.971,
-  }, JPL_APPROX_POS),
+  }, 1 / 3098708, VSOP87),
   appearance: {
     color: 0xc1542d,
     textureUrl: '/textures/mars.webp',
@@ -245,7 +238,7 @@ export const URANUS: BodyDescriptor = {
     // sideways when its orbit phase is right.
     poleRaJ2000Deg: 257.311, poleDecJ2000Deg: -15.175,
   },
-  propagator: new KeplerPropagator({
+  propagator: new Vsop87Propagator(VSOP87_URANUS, {
     a: 19.18916464, aDot: -0.00196176,
     e: 0.04725744, eDot: -0.00004397,
     iDeg: 0.77263783, iDotDeg: -0.00242939,
@@ -253,7 +246,7 @@ export const URANUS: BodyDescriptor = {
     varpiDeg: 170.95427630, varpiDotDeg: 0.40805281,
     OmegaDeg: 74.01692503, OmegaDotDeg: 0.04240589,
     periodDays: 30688.5,
-  }, JPL_APPROX_POS),
+  }, 1 / 22902.98, VSOP87),
   appearance: {
     color: 0x9fd6e2,
     textureUrl: '/textures/uranus.webp',
@@ -273,7 +266,7 @@ export const NEPTUNE: BodyDescriptor = {
     radiusKm: 24622, massKg: 1.02413e26, rotationPeriodDays: 0.6713, axialTiltDeg: 28.32,
     poleRaJ2000Deg: 299.36, poleDecJ2000Deg: 43.46,
   },
-  propagator: new KeplerPropagator({
+  propagator: new Vsop87Propagator(VSOP87_NEPTUNE, {
     a: 30.06992276, aDot: 0.00026291,
     e: 0.00859048, eDot: 0.00005105,
     iDeg: 1.77004347, iDotDeg: 0.00035372,
@@ -281,7 +274,7 @@ export const NEPTUNE: BodyDescriptor = {
     varpiDeg: 44.96476227, varpiDotDeg: -0.32241464,
     OmegaDeg: 131.78422574, OmegaDotDeg: -0.00508664,
     periodDays: 60182.0,
-  }, JPL_APPROX_POS),
+  }, 1 / 19412.24, VSOP87),
   appearance: {
     color: 0x4166f5,
     textureUrl: '/textures/neptune.webp',

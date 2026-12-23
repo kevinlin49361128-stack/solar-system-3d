@@ -1,4 +1,6 @@
 import { Vector3 } from 'three';
+import { apparentShift } from './apparent';
+import type { StateVector } from './types';
 import { bisect } from './syzygy';
 
 /**
@@ -7,19 +9,22 @@ import { bisect } from './syzygy';
  * Works in the J2000 ecliptic, so paths line up with the star map.
  */
 
-export type PositionAt = (jd: number) => Vector3;
+export type StateAt = (jd: number) => StateVector;
 
 export interface Retrograde { startJd: number; endJd: number }
 
 /** Mars has the longest wait between retrogrades, ~780 days, plus the loop itself. */
 const SEARCH_DAYS = 900;
 
-export function geocentricDirection(planetAt: PositionAt, earthAt: PositionAt, jd: number): Vector3 {
-  return planetAt(jd).clone().sub(earthAt(jd)).normalize();
+/** Where the planet appears among the stars: light time and aberration included. */
+export function geocentricDirection(planetAt: StateAt, earthAt: StateAt, jd: number): Vector3 {
+  const planet = planetAt(jd);
+  const earth = earthAt(jd);
+  return apparentShift(planet, earth).add(planet.position).sub(earth.position).normalize();
 }
 
 /** Rate of ecliptic longitude, degrees per day. Negative while retrograde. */
-export function longitudeRate(planetAt: PositionAt, earthAt: PositionAt, jd: number): number {
+export function longitudeRate(planetAt: StateAt, earthAt: StateAt, jd: number): number {
   const h = 0.25;
   const lon = (t: number) => {
     const d = geocentricDirection(planetAt, earthAt, t);
@@ -32,7 +37,7 @@ export function longitudeRate(planetAt: PositionAt, earthAt: PositionAt, jd: num
 }
 
 /** The retrograde in progress at `jd`, or the next one. Null if none within the search span. */
-export function nextRetrograde(planetAt: PositionAt, earthAt: PositionAt, jd: number): Retrograde | null {
+export function nextRetrograde(planetAt: StateAt, earthAt: StateAt, jd: number): Retrograde | null {
   const rate = (t: number) => longitudeRate(planetAt, earthAt, t);
   const step = 2; // Mercury's retrogrades last ~3 weeks
   let start: number | null = null;
@@ -55,7 +60,7 @@ export interface TracePoint { jd: number; dir: Vector3; retrograde: boolean }
 
 /** Sampled path covering the whole loop plus enough either side to see it turn. */
 export function retrogradeTrace(
-  planetAt: PositionAt, earthAt: PositionAt, r: Retrograde, samples = 600,
+  planetAt: StateAt, earthAt: StateAt, r: Retrograde, samples = 600,
 ): TracePoint[] {
   const pad = (r.endJd - r.startJd) * 0.7;
   const from = r.startJd - pad;

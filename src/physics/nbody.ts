@@ -10,7 +10,7 @@ const C2_AU_PER_DAY2 = C_AU_PER_DAY * C_AU_PER_DAY;
  * 全系統 N-body 重力數值積分。
  *
  * 工作原理：
- *  - 在啟用時刻，從每顆天體既有的 Kepler 解析解抓初始位置與速度作為初始條件。
+ *  - 在啟用時刻，從每顆天體既有的解析解抓初始位置與速度作為初始條件。
  *  - 之後以 Velocity Verlet 步進整個系統的狀態（一個共享 simulation）。
  *  - 每顆天體擁有一個 `NBodyAdapter` 實作 OrbitPropagator，stateAt(jd) 會
  *    驅動共享 simulation 推進到目標 JD（前後皆可，反向時用負步長）。
@@ -19,7 +19,7 @@ const C2_AU_PER_DAY2 = C_AU_PER_DAY * C_AU_PER_DAY;
  *
  * 優點：可看到真實的攝動 (Mercury 進動、外行星共振) — 雖然在短時間內肉眼難察覺。
  * 缺點：
- *  - 取消後需要重新從 Kepler 設定初始條件
+ *  - 取消後需要重新從解析解設定初始條件
  *  - 大時間跳躍會花很多步長 (clamp 到 ~10 年防卡)
  */
 
@@ -353,7 +353,7 @@ export class NBodyAdapter implements OrbitPropagator {
   readonly kind: PropagatorKind = 'nbody';
   readonly source: PropagatorSource = {
     label: 'N-body simulation (Yoshida 4th-order symplectic)',
-    note: 'Initialised from Kepler state at simulation start',
+    note: 'Initialised from VSOP87 positions at simulation start',
   };
   constructor(
     private sim: NBodySimulation,
@@ -364,6 +364,11 @@ export class NBodyAdapter implements OrbitPropagator {
   stateAt(jd: number): StateVector {
     this.sim.advanceTo(jd);
     const s = this.sim.getState(this.id);
+    // The simulated Sun gets pulled around, but the scene keeps it at the origin.
+    const sun = this.sim.getState('sun');
+    if (s && sun) {
+      return { position: s.position.clone().sub(sun.position), velocity: s.velocity.clone().sub(sun.velocity) };
+    }
     if (s) return { position: s.position.clone(), velocity: s.velocity.clone() };
     if (this.fallback) return this.fallback.stateAt(jd);
     return { position: new Vector3(), velocity: new Vector3() };
@@ -387,17 +392,31 @@ export function buildNBodyFromDescriptors(bodies: BodyDescriptor[], startJd: num
       vel: new Vector3(0, 0, 0),
     });
   }
-  // All other heliocentric bodies (planets + dwarfs) sampled from their Kepler propagator.
+  // All other heliocentric bodies (planets + dwarfs) sampled from their analytic propagator.
   for (const b of bodies) {
     if (b.id === 'sun') continue;
     if (b.parentId !== null) continue; // Skip moons (would need parent's frame)
     if (!b.propagator) continue;
     const sv = b.propagator.stateAt(startJd);
+    let massKg = b.physical.massKg;
+    const pos = sv.position.clone();
+    const vel = sv.velocity.clone();
+    const moon = b.id === 'earth' ? bodies.find((m) => m.id === 'moon') : undefined;
+    if (moon?.propagator) {
+      // The Moon is not simulated, so start from the Earth–Moon barycentre.
+      // Earth's own velocity includes a 12 m/s lunar wobble that would
+      // otherwise be frozen in as a wrong year length.
+      massKg += moon.physical.massKg;
+      const share = moon.physical.massKg / massKg;
+      const m = moon.propagator.stateAt(startJd);
+      pos.addScaledVector(m.position, share);
+      vel.addScaledVector(m.velocity, share);
+    }
     initial.push({
       id: b.id,
-      massKg: b.physical.massKg,
-      pos: sv.position.clone(),
-      vel: sv.velocity.clone(),
+      massKg,
+      pos,
+      vel,
     });
   }
   return new NBodySimulation(initial, startJd);

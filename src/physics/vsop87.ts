@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import { DEG2RAD, J2000_JD, TWO_PI } from './constants';
 import { KeplerPropagator, type KeplerElements } from './keplerPropagator';
+import { tdtFromUtcJd } from './timeScales';
 import type { OrbitPropagator, PropagatorKind, PropagatorSource, StateVector, StaticOrbitalElements } from './types';
 
 /**
@@ -14,7 +15,7 @@ const DAYS_PER_MILLENNIUM = 365250;
 /** Gaussian gravitational constant squared: GM☉ in AU³/day². */
 const GM_SUN = 0.01720209895 ** 2;
 
-/** Heliocentric position (AU) and velocity (AU/day), J2000 ecliptic. */
+/** Heliocentric position (AU) and velocity (AU/day), J2000 ecliptic. `jd` is TT. */
 export function vsopState(series: VsopSeries, jd: number): StateVector {
   const t = (jd - J2000_JD) / DAYS_PER_MILLENNIUM;
   const pos = [0, 0, 0];
@@ -61,8 +62,8 @@ export function osculatingElements({ position: r, velocity: v }: StateVector, ma
 }
 
 /**
- * VSOP87 planet. The Jupiter–Saturn "great inequality" moves both planets by
- * up to ~0.2° over centuries, which drifting Kepler elements cannot follow.
+ * VSOP87 planet: includes the planets' pulls on each other, which drifting
+ * Kepler elements cannot follow (up to ~0.2° for Saturn).
  * `elements` keeps the mean orbit: periods and info rows should not wobble.
  */
 export class Vsop87Propagator implements OrbitPropagator {
@@ -79,7 +80,7 @@ export class Vsop87Propagator implements OrbitPropagator {
   }
 
   stateAt(jd: number): StateVector {
-    return vsopState(this.series, jd);
+    return vsopState(this.series, tdtFromUtcJd(jd));
   }
 
   osculatingElementsAt(jd: number): StaticOrbitalElements {

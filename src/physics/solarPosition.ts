@@ -5,12 +5,8 @@ import { tdtFromUtcJd } from './timeScales';
 
 /**
  * Sun geocentric ecliptic position via Meeus 1998 ch. 25 (low-precision
- * formulas). The basic Kepler-element approach in `bodies.ts` for Earth
- * has ~0.5–1° angular drift over decades — the elements are accurate
- * mean values but skip equation-of-centre nuances and Jupiter
- * perturbation. Meeus's truncated series plus the main planetary
- * terms stays within ~15″ of JPL Horizons for 2023–2028, sufficient for solar-eclipse path geometry where
- * the Moon's umbra axis is hyper-sensitive to Sun direction.
+ * formulas) plus the main planetary terms, within ~15″ of JPL Horizons for
+ * 2023–2028. Includes aberration, so it is where the Sun appears.
  *
  * Longitudes are referred to the equinox of date. Use
  * `sunPositionEclipticJ2000` for anything that meets a scene position.
